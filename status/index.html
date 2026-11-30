@@ -1,0 +1,140 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Status · StrawWaffle</title>
+<link rel="icon" type="image/png" href="/favicon.png">
+<meta name="description" content="Whether StrawWaffle's project APIs are up, with 90 days of uptime.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Special+Elite&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --page: #16131a;
+    --paper: #26212b;
+    --text: #ece3d2;
+    --soft: #bfb5a5;
+    --faint: #8c8274;
+    --rule: #ffffff26;
+    --coral: #ff8a6e;
+    --mustard: #f2c14e;
+    --teal: #3fb8b0;
+    --lavender: #b9a2f0;
+    --empty: #ffffff1c;
+    --type: 'Special Elite', 'Courier New', monospace;
+    color-scheme: dark;
+  }
+  /* Lights on, as on the home page: the same room, lighter surfaces */
+  :root.lit { --page: #4a4253; --paper: #5c5266; --soft: #ddd4c4; --faint: #bcb09e; --rule: #ffffff38; --teal: #7fe0d8; --coral: #ffb09c; --mustard: #ffd77a; --lavender: #d6c8ff; --empty: #ffffff2e; }
+  * { box-sizing: border-box; }
+  html { background: var(--page); }
+  body {
+    margin: 0;
+    min-height: 100vh;
+    background: var(--page);
+    color: var(--text);
+    font: 15px/1.5 system-ui, -apple-system, sans-serif;
+  }
+  a { color: var(--text); }
+  a:hover { color: var(--mustard); }
+  :focus-visible { outline: 2px dashed var(--mustard); outline-offset: 2px; }
+
+  .wrap { max-width: 760px; margin: 0 auto; padding: 36px 20px 40px; }
+
+  header { margin-bottom: 24px; }
+  .file { font: 12px var(--type); color: var(--faint); margin-bottom: 6px; }
+  h1 { font: 32px var(--type); letter-spacing: 1px; margin: 0 0 10px; }
+  .overall { font: 20px var(--type); margin: 0 0 6px; }
+  .overall.up { color: var(--teal); }
+  .overall.down { color: var(--coral); }
+  .overall.wait { color: var(--soft); }
+  .meta { margin: 0; color: var(--soft); font-size: 14px; }
+
+  .notice { border-left: 3px solid var(--coral); background: var(--paper); padding: 12px 14px; margin: 0 0 20px; }
+  .notice p { margin: 0; }
+  .notice[hidden] { display: none; }
+
+  .monitors { list-style: none; margin: 0 0 32px; padding: 0; background: var(--paper); border-top: 3px solid var(--teal); }
+  .monitors.down { border-top-color: var(--coral); }
+  .monitors:empty { display: none; }
+  .monitor { padding: 16px 16px 14px; border-top: 1px dashed var(--rule); }
+  .monitor:first-child { border-top: 0; }
+  .head { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; margin-bottom: 10px; }
+  .name { font: 18px var(--type); margin: 0; min-width: 0; overflow-wrap: anywhere; }
+  .name a { color: #fff6e6; text-decoration: none; }
+  .name a:hover { color: var(--mustard); text-decoration: underline; }
+  .state { flex: none; font: 13px var(--type); letter-spacing: 1px; border: 2px solid currentColor; padding: 1px 6px; }
+  .state.up { color: var(--teal); }
+  .state.down { color: var(--coral); }
+  .state.paused { color: var(--faint); }
+  .state.wait { color: var(--lavender); }
+
+  .bar { position: relative; display: flex; gap: 2px; height: 30px; cursor: default; touch-action: pan-y; }
+  .bar i { flex: 1 1 0; min-width: 0; background: var(--empty); border-radius: 1px; }
+  .bar i.ok { background: var(--teal); }
+  .bar i.dip { background: var(--mustard); }
+  .bar i.bad { background: var(--coral); }
+  .bar i.sel { outline: 2px solid var(--text); outline-offset: 1px; }
+  .tip {
+    position: absolute; bottom: calc(100% + 8px); left: 0; z-index: 2; white-space: nowrap;
+    background: var(--page); color: var(--text); border: 1px solid var(--rule); border-radius: 4px;
+    padding: 4px 8px; font-size: 13px; box-shadow: 0 2px 6px #0006; pointer-events: none;
+  }
+  .tip[hidden] { display: none; }
+  .scale { display: flex; justify-content: space-between; gap: 12px; margin-top: 6px; font-size: 13px; color: var(--faint); }
+  .uptime { margin: 8px 0 0; font-size: 14px; color: var(--soft); }
+  .uptime b { font-weight: 600; color: var(--text); }
+
+  h2 { font: 20px var(--type); margin: 0 0 10px; }
+  .incidents { list-style: none; margin: 0; padding: 0; }
+  .incidents li { padding: 10px 0; border-top: 1px dashed var(--rule); }
+  .incidents li:first-child { border-top: 0; padding-top: 0; }
+  .incidents .when { display: block; font-size: 13px; color: var(--faint); }
+  .incidents p { margin: 2px 0 0; color: var(--soft); white-space: pre-line; }
+  .quiet { margin: 0; color: var(--soft); }
+
+  footer { margin-top: 40px; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; font: 13px var(--type); color: var(--faint); }
+  .lights {
+    font: 13px var(--type); color: var(--faint); background: none; cursor: pointer;
+    border: 1px dashed var(--rule); border-radius: 4px; padding: 6px 10px;
+  }
+  .lights:hover { color: var(--mustard); border-color: var(--mustard); }
+
+  @media (max-width: 560px) {
+    .wrap { padding: 24px 16px 32px; }
+    h1 { font-size: 26px; }
+    .overall { font-size: 18px; }
+    .monitor { padding: 14px 12px 12px; }
+    .name { font-size: 16px; }
+    .bar { gap: 1px; height: 28px; }
+  }
+</style>
+<script>try { if (localStorage.getItem('sw-lights') === 'on') document.documentElement.classList.add('lit'); } catch (e) {}</script>
+<script src="status.js" defer></script>
+</head>
+<body>
+<main class="wrap">
+  <header>
+    <div class="file">FILE SW-0002 / ARE THE LIGHTS ON</div>
+    <h1>STATUS</h1>
+    <p class="overall wait" role="status">Checking&hellip;</p>
+    <p class="meta">Checked every 5 minutes by <a href="https://stats.uptimerobot.com/aEbOR6lZr7">UptimeRobot</a>. <span class="updated"></span></p>
+  </header>
+
+  <div class="notice" hidden><p></p></div>
+
+  <ul class="monitors" aria-label="Services"></ul>
+
+  <section class="events" aria-labelledby="events-h">
+    <h2 id="events-h">Incidents, last 30 days</h2>
+    <p class="quiet">Loading&hellip;</p>
+  </section>
+
+  <footer>
+    <a href="/">&larr; back to the board</a>
+    <button class="lights" type="button" aria-pressed="false">lights on</button>
+  </footer>
+</main>
+</body>
+</html>

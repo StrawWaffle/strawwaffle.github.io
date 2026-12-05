@@ -169,7 +169,7 @@ function renderMonitors(monitors) {
     const { wrap, count } = bar(m);
     return el('li', { className: 'monitor' },
       el('div', { className: 'head' },
-        el('h3', { className: 'name' }, p.href ? link(p.href, m.name) : m.name),
+        el('h2', { className: 'name' }, p.href ? link(p.href, m.name) : m.name),
         el('span', { className: `state ${cls}`, textContent: label })),
       wrap,
       el('div', { className: 'scale', ariaHidden: 'true' },

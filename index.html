@@ -6,9 +6,14 @@
 <title>StrawWaffle</title>
 <link rel="icon" type="image/png" href="/favicon.png">
 <meta name="description" content="Projects by StrawWaffle: destiny.gg tools, OBS overlays and data pages.">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Caveat:wght@600&family=Special+Elite&display=swap" rel="stylesheet">
+<!-- Fonts from the site itself, asked for at once, and used only if they come in time
+     (font-display: optional): a font arriving late would reflow the page. -->
+<link rel="preload" href="/fonts/special-elite-latin.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="/fonts/caveat-600-latin.woff2" as="font" type="font/woff2" crossorigin>
+<style>
+  @font-face { font-family: 'Special Elite'; font-style: normal; font-weight: 400; font-display: optional; src: url(/fonts/special-elite-latin.woff2) format('woff2'); }
+  @font-face { font-family: 'Caveat'; font-style: normal; font-weight: 600; font-display: optional; src: url(/fonts/caveat-600-latin.woff2) format('woff2'); }
+</style>
 <style>
   :root {
     --page: #16131a;
@@ -57,7 +62,7 @@
     padding: 6px 10px; cursor: pointer;
   }
   .tape:hover, .tape[aria-pressed="true"] { color: var(--mustard); border-color: var(--mustard); }
-  .tape[hidden] { display: none; }
+  .tape[hidden] { display: inline-block; visibility: hidden; } /* its place kept (phones: above the cards) until YouTube is ready */
 
   /* Redacted words: blacked out until you look closer */
   .x { background: #000; color: transparent; padding: 0 2px; border-radius: 1px; transition: background .2s, color .2s; }

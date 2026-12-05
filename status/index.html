@@ -6,9 +6,12 @@
 <title>Status · StrawWaffle</title>
 <link rel="icon" type="image/png" href="/favicon.png">
 <meta name="description" content="Whether StrawWaffle's project APIs are up, with 90 days of uptime.">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Special+Elite&display=swap" rel="stylesheet">
+<!-- Fonts from the site itself, asked for at once, and used only if they come in time
+     (font-display: optional): a font arriving late would reflow the page. -->
+<link rel="preload" href="/fonts/special-elite-latin.woff2" as="font" type="font/woff2" crossorigin>
+<style>
+  @font-face { font-family: 'Special Elite'; font-style: normal; font-weight: 400; font-display: optional; src: url(/fonts/special-elite-latin.woff2) format('woff2'); }
+</style>
 <style>
   :root {
     --page: #16131a;
@@ -57,7 +60,10 @@
 
   .monitors { list-style: none; margin: 0 0 32px; padding: 0; background: var(--paper); border-top: 3px solid var(--teal); }
   .monitors.down { border-top-color: var(--coral); }
-  .monitors:empty { display: none; }
+  /* Until status.js fills it: the room four monitors take (one of 139-146 px each), so the incidents
+     below don't jump down when they arrive. Another monitor: raise these. */
+  .monitors:empty { min-height: 556px; }
+  @media (min-width: 700px) { .monitors:empty { min-height: 584px; } }
   .monitor { padding: 16px 16px 14px; border-top: 1px dashed var(--rule); }
   .monitor:first-child { border-top: 0; }
   .head { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; margin-bottom: 10px; }

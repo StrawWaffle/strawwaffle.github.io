@@ -242,6 +242,7 @@ async function refresh() {
   const now = new Date();
   if (mon.status === 'fulfilled') {
     renderMonitors(mon.value.monitors);
+    $('.monitors').hidden = false;
     lastGood = now;
     notice();
     $('.updated').textContent = `Last updated ${clock(now)}.`;
@@ -252,6 +253,7 @@ async function refresh() {
     const o = $('.overall');
     o.className = 'overall wait';
     o.textContent = 'Status unavailable';
+    $('.monitors').hidden = true; // not the empty room kept for them
     notice('Couldn’t load the status from UptimeRobot just now. ',
       link(PAGE, 'See the status on UptimeRobot'), ' instead. This page tries again every minute.');
   }

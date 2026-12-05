@@ -1,0 +1,6 @@
+Fonts served from here, Latin subsets as Google Fonts serves them:
+
+caveat-600-latin.woff2       Caveat by Impallari Type, SIL Open Font License 1.1
+                             https://fonts.google.com/specimen/Caveat/license
+special-elite-latin.woff2    Special Elite by Astigmatic, Apache License 2.0
+                             https://fonts.google.com/specimen/Special+Elite/license

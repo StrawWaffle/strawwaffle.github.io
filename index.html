@@ -176,11 +176,11 @@
   :root.lit .bulb .filament { stroke: #e0483a; }
   :root.lit .bulb svg { filter: drop-shadow(0 0 14px #ffd36bcc); }
   .pull {
-    position: absolute; left: 56px; top: 45px; width: 24px; height: 92px; padding: 0; margin-left: -11px;
+    position: absolute; left: 56px; top: 45px; width: 30px; height: 92px; padding: 0; margin-left: -14px; /* 30 px: still 24+ px to tap where phones scale the bulb to 85% */
     background: none; border: 0; cursor: pointer; pointer-events: auto; transform-origin: top center;
   }
-  .pull::before { content: ""; position: absolute; left: 11px; top: 0; width: 2px; height: 74px; background: #b3a998; box-shadow: 0 0 0 1px #1d1e22; }
-  .pull::after { content: ""; position: absolute; left: 5px; top: 72px; width: 14px; height: 14px; border-radius: 50%; background: var(--mustard); border: 3px solid #1d1e22; box-sizing: border-box; }
+  .pull::before { content: ""; position: absolute; left: 14px; top: 0; width: 2px; height: 74px; background: #b3a998; box-shadow: 0 0 0 1px #1d1e22; }
+  .pull::after { content: ""; position: absolute; left: 8px; top: 72px; width: 14px; height: 14px; border-radius: 50%; background: var(--mustard); border: 3px solid #1d1e22; box-sizing: border-box; }
   .pull:hover { animation: sway 1.2s ease-in-out infinite; }
   .pull.tug { animation: tug .35s ease-out; }
   .pull:focus-visible, .hit:focus-visible { outline: 2px dashed var(--mustard); outline-offset: 2px; }
@@ -189,7 +189,7 @@
   .rig { position: relative; transform-origin: 28px 0; }
   .rig.swing { animation: swing .7s ease-out; }
   @keyframes swing { 25% { transform: rotate(9deg); } 55% { transform: rotate(-6deg); } 80% { transform: rotate(3deg); } }
-  .hit { position: absolute; left: 6px; top: 56px; width: 44px; height: 48px; padding: 0; background: none; border: 0; border-radius: 50%; cursor: pointer; pointer-events: auto; }
+  .hit { position: absolute; left: 6px; top: 56px; width: 36px; height: 48px; /* stops short of the pull string's target */ padding: 0; background: none; border: 0; border-radius: 50%; cursor: pointer; pointer-events: auto; }
   .bulb .broken { display: none; }
   .bulb.smashed .whole { display: none; }
   .bulb.smashed .broken { display: inline; }

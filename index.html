@@ -6,14 +6,47 @@
 <title>StrawWaffle</title>
 <link rel="icon" type="image/png" href="/favicon.png">
 <meta name="description" content="Projects by StrawWaffle: destiny.gg tools, OBS overlays and data pages.">
-<!-- Fonts from the site itself, asked for at once, and used only if they come in time
-     (font-display: optional): a font arriving late would reflow the page. -->
+<!-- Fonts from the site itself, asked for at once. They swap in when they arrive; the system
+     stand-ins are sized to match them, so the swap doesn't reflow the page. -->
 <link rel="preload" href="/fonts/special-elite-latin.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="/fonts/caveat-600-latin.woff2" as="font" type="font/woff2" crossorigin>
 <style>
-  @font-face { font-family: 'Special Elite'; font-style: normal; font-weight: 400; font-display: optional; src: url(/fonts/special-elite-latin.woff2) format('woff2'); }
-  @font-face { font-family: 'Caveat'; font-style: normal; font-weight: 600; font-display: optional; src: url(/fonts/caveat-600-latin.woff2) format('woff2'); }
+  @font-face { font-family: 'Special Elite'; font-style: normal; font-weight: 400; font-display: swap; src: url(/fonts/special-elite-latin.woff2) format('woff2'); }
+  @font-face { font-family: 'Caveat'; font-style: normal; font-weight: 600; font-display: swap; src: url(/fonts/caveat-600-latin.woff2) format('woff2'); }
+  /* Stand-ins sized to the fonts above (same average width, same line box), so the swap moves nothing */
+  @font-face { font-family: 'Special Elite fallback'; src: local('Courier New'), local('CourierNewPSMT'); size-adjust: 87.56%; ascent-override: 80.3%; descent-override: 33.9%; line-gap-override: 0%; }
+  @font-face { font-family: 'Caveat fallback'; src: local('Comic Sans MS'), local('ComicSansMS'); size-adjust: 71.61%; ascent-override: 134.06%; descent-override: 41.89%; line-gap-override: 0%; }
 </style>
+<script>
+  // Handwriting: hidden while its sized stand-in holds the space, then written in once Caveat
+  // has arrived and the line is on screen. If the font hasn't come after 3 s, the stand-in
+  // shows as it is.
+  (() => {
+    const html = document.documentElement;
+    if (!document.fonts || !window.IntersectionObserver) return;
+    html.classList.add('hand-wait');
+    const show = write => {
+      if (!html.classList.contains('hand-wait')) return;
+      if (!write || matchMedia('(prefers-reduced-motion: reduce)').matches) return html.classList.replace('hand-wait', 'hand-shown');
+      html.classList.replace('hand-wait', 'hand-write');
+      // Lines that come into view together are written one after another, each taking time by its length
+      const seen = new IntersectionObserver(entries => {
+        let at = 0;
+        entries.filter(e => e.isIntersecting).forEach(({ target: el }) => {
+          el.style.setProperty('--write-at', at + 'ms');
+          el.style.setProperty('--write-for', Math.max(450, el.textContent.length * 38) + 'ms');
+          el.classList.add('written');
+          seen.unobserve(el);
+          at += 300;
+        });
+      }, { rootMargin: '0px 0px -10% 0px' });
+      const watch = () => document.querySelectorAll('.note, .label .title').forEach(el => seen.observe(el));
+      document.readyState === 'loading' ? addEventListener('DOMContentLoaded', watch) : watch();
+    };
+    document.fonts.load('600 1em Caveat').then(() => show(true), () => show(false));
+    setTimeout(() => show(false), 3000);
+  })();
+</script>
 <style>
   :root {
     --page: #16131a;
@@ -27,8 +60,8 @@
     --lavender: #b9a2f0;
     --pink: #f7a8c0;
     --thread: #e0483a;
-    --type: 'Special Elite', 'Courier New', monospace;
-    --hand: 'Caveat', cursive;
+    --type: 'Special Elite', 'Special Elite fallback', 'Courier New', monospace;
+    --hand: 'Caveat', 'Caveat fallback', cursive;
     color-scheme: dark;
   }
   * { box-sizing: border-box; }
@@ -84,7 +117,7 @@
   .card h2 a { color: #fff6e6; text-decoration: none; }
   .card h2 a:hover { color: var(--c); }
   .card p { margin: 4px 0 12px; color: var(--soft); }
-  .note { display: block; font: 21px/1.1 var(--hand); color: var(--coral); margin: -6px 0 10px; transform: rotate(-2deg); }
+  .note { display: block; width: fit-content; font: 21px/1.1 var(--hand); color: var(--coral); margin: -6px 0 10px; transform: rotate(-2deg); }
   .stamp { position: absolute; right: 12px; top: 50px; border: 2px solid currentColor; padding: 2px 6px; font: 12px var(--type); letter-spacing: 1px; transform: rotate(var(--sr)); opacity: .75; }
   .tabs { display: flex; margin: 0 -14px; border-top: 1px dashed #ffffff26; }
   .tabs a { flex: 1; text-align: center; padding: 9px 2px; font: 13px var(--type); color: var(--c); text-decoration: none; border-left: 1px dashed #ffffff26; }
@@ -235,6 +268,15 @@
     .memo { padding-right: 52px; }
     .bulb { right: 18px; transform: scale(.85); transform-origin: top right; }
   }
+  /* Handwriting written in, left to right, as it comes into view (see the script in the head) */
+  .hand-wait .note, .hand-wait .label .title,
+  .hand-write .note:not(.written), .hand-write .label .title:not(.written) { visibility: hidden; }
+  .hand-write .written { animation: write var(--write-for, .9s) cubic-bezier(.3, .1, .6, 1) var(--write-at, 0s) both; }
+  @keyframes write {
+    from { clip-path: inset(-40% 100% -40% -8px); }
+    to { clip-path: inset(-40% -8px -40% -8px); }
+  }
+
   @media (prefers-reduced-motion: reduce) {
     .card, .x { transition: none; }
     .cassette.playing .hole svg { animation: none; } .cassette { transition: none; }

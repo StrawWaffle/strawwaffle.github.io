@@ -6,11 +6,13 @@
 <title>Status · StrawWaffle</title>
 <link rel="icon" type="image/png" href="/favicon.png">
 <meta name="description" content="Whether StrawWaffle's project APIs are up, with 90 days of uptime.">
-<!-- Fonts from the site itself, asked for at once, and used only if they come in time
-     (font-display: optional): a font arriving late would reflow the page. -->
+<!-- Fonts from the site itself, asked for at once. They swap in when they arrive; the system
+     stand-ins are sized to match them, so the swap doesn't reflow the page. -->
 <link rel="preload" href="/fonts/special-elite-latin.woff2" as="font" type="font/woff2" crossorigin>
 <style>
-  @font-face { font-family: 'Special Elite'; font-style: normal; font-weight: 400; font-display: optional; src: url(/fonts/special-elite-latin.woff2) format('woff2'); }
+  @font-face { font-family: 'Special Elite'; font-style: normal; font-weight: 400; font-display: swap; src: url(/fonts/special-elite-latin.woff2) format('woff2'); }
+  /* Stand-ins sized to the fonts above (same average width, same line box), so the swap moves nothing */
+  @font-face { font-family: 'Special Elite fallback'; src: local('Courier New'), local('CourierNewPSMT'); size-adjust: 87.56%; ascent-override: 80.3%; descent-override: 33.9%; line-gap-override: 0%; }
 </style>
 <style>
   :root {
@@ -25,7 +27,7 @@
     --teal: #3fb8b0;
     --lavender: #b9a2f0;
     --empty: #ffffff1c;
-    --type: 'Special Elite', 'Courier New', monospace;
+    --type: 'Special Elite', 'Special Elite fallback', 'Courier New', monospace;
     color-scheme: dark;
   }
   /* Lights on, as on the home page: the same room, lighter surfaces */

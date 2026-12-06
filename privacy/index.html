@@ -1,0 +1,171 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Privacy · StrawWaffle</title>
+<link rel="icon" type="image/png" href="/favicon.png">
+<meta name="description" content="What StrawWaffle's projects keep about you, who else sees it, and how to have it deleted.">
+<link rel="preload" href="/fonts/special-elite-latin.woff2" as="font" type="font/woff2" crossorigin>
+<style>
+  @font-face { font-family: 'Special Elite'; font-style: normal; font-weight: 400; font-display: swap; src: url(/fonts/special-elite-latin.woff2) format('woff2'); }
+  @font-face { font-family: 'Special Elite fallback'; src: local('Courier New'), local('CourierNewPSMT'); size-adjust: 87.56%; ascent-override: 80.3%; descent-override: 33.9%; line-gap-override: 0%; }
+  :root {
+    --page: #16131a;
+    --paper: #26212b;
+    --text: #ece3d2;
+    --soft: #bfb5a5;
+    --faint: #938a7c;
+    --rule: #ffffff26;
+    --coral: #ff8a6e;
+    --mustard: #f2c14e;
+    --teal: #3fb8b0;
+    --type: 'Special Elite', 'Special Elite fallback', 'Courier New', monospace;
+    color-scheme: dark;
+  }
+  :root.lit { --page: #4a4253; --paper: #5c5266; --soft: #ddd4c4; --faint: #bcb09e; --rule: #ffffff38; --teal: #7fe0d8; --coral: #ffb09c; --mustard: #ffd77a; }
+  * { box-sizing: border-box; }
+  html { background: var(--page); }
+  body { margin: 0; min-height: 100vh; background: var(--page); color: var(--text); font: 15px/1.6 system-ui, -apple-system, sans-serif; }
+  a { color: var(--text); }
+  a:hover { color: var(--mustard); }
+  :focus-visible { outline: 2px dashed var(--mustard); outline-offset: 2px; }
+  .wrap { max-width: 760px; margin: 0 auto; padding: 36px 20px 40px; }
+  .file { font: 12px var(--type); color: var(--faint); margin-bottom: 6px; }
+  h1 { font: 32px var(--type); letter-spacing: 1px; margin: 0 0 10px; }
+  .meta { margin: 0 0 24px; color: var(--soft); font-size: 14px; }
+  h2 { font: 21px var(--type); margin: 36px 0 8px; scroll-margin-top: 16px; }
+  h3 { font: 17px var(--type); margin: 22px 0 6px; color: #fff6e6; scroll-margin-top: 16px; }
+  p, li { color: var(--soft); }
+  p { margin: 0 0 10px; }
+  ul { margin: 0 0 12px; padding-left: 20px; }
+  li { margin: 3px 0; }
+  b { color: var(--text); font-weight: 600; }
+  .box { background: var(--paper); border-left: 3px solid var(--teal); padding: 12px 14px; margin: 0 0 18px; }
+  .box p:last-child { margin: 0; }
+  .toc { font-size: 14px; columns: 2; column-gap: 24px; padding-left: 18px; }
+  .toc li { break-inside: avoid; }
+  footer { margin-top: 40px; display: flex; flex-wrap: wrap; justify-content: space-between; gap: 12px; font: 13px var(--type); color: var(--faint); }
+  @media (max-width: 560px) { .wrap { padding: 24px 16px 32px; } h1 { font-size: 26px; } .toc { columns: 1; } }
+</style>
+<script>try { if (localStorage.getItem('sw-lights') === 'on') document.documentElement.classList.add('lit'); } catch (e) {}</script>
+</head>
+<body>
+<main class="wrap">
+  <div class="file">FILE SW-0003 / WHAT WE KEEP</div>
+  <h1>PRIVACY</h1>
+  <p class="meta">Last changed 6 December 2026.</p>
+
+  <div class="box">
+    <p>StrawWaffle is one person making free, non-commercial projects for the destiny.gg community. I'm the one responsible for the data on this page (the "controller", in GDPR terms). Write to <a href="mailto:strawwaffle.dev@proton.me">strawwaffle.dev@proton.me</a> for anything on this page: a copy of what I have about you, a correction, deletion, or an objection. I'll answer within a month.</p>
+  </div>
+
+  <p>The short version: nothing here sells or shares your data, there are no ads, and most projects keep nothing about you at all. The ones with a sign-in keep your destiny.gg name and what you do on the site. Each project's section below says exactly what, for how long, and who else sees it.</p>
+
+  <ul class="toc">
+    <li><a href="#everywhere">Every page</a></li>
+    <li><a href="#rights">Your rights</a></li>
+    <li><a href="#home">Home page and status</a></li>
+    <li><a href="#dgg-radio">DGG Radio</a></li>
+    <li><a href="#dgg-karaoke">DGG Karaoke</a></li>
+    <li><a href="#glorp">Glorp</a></li>
+    <li><a href="#dgg-dvr">DGG DVR</a></li>
+    <li><a href="#dgg-against-malaria">DGG Against Malaria</a></li>
+    <li><a href="#dgg-awards">DGG Awards</a></li>
+    <li><a href="#tracksnarkpac">TrackSnarkPac</a></li>
+    <li><a href="#others">Midterms, OBS overlays</a></li>
+    <li><a href="#analytics">Analytics</a></li>
+  </ul>
+
+  <h2 id="everywhere">Every page</h2>
+  <p>All of strawwaffle.dev and its API addresses go through <a href="https://www.cloudflare.com/privacypolicy/">Cloudflare</a>, which sees your IP address and browser on every request and keeps its own short-lived logs. The servers behind it (a rented server for the pages, my own server for the APIs) keep no access logs: no IP addresses, no browsers, no list of what you looked at. Some APIs remember IP addresses in memory for a minute or a day to stop abuse; that memory is never written down and is gone when the server restarts.</p>
+  <p>Settings you change on these sites stay in your own browser (local storage), not on a server, unless a section below says otherwise. Clearing the site's data in your browser removes them.</p>
+
+  <h2 id="rights">Your rights</h2>
+  <p>Under the GDPR you can ask for a copy of the data I hold about you, have it corrected or deleted, object to how it's used, or take back a consent you gave. Most of the projects with accounts have no delete button yet, so email me and I'll do it by hand. If you think I've handled your data wrongly, you can complain to the Norwegian Data Protection Authority, <a href="https://www.datatilsynet.no/en/">Datatilsynet</a>, or to the authority where you live.</p>
+  <p>Why I'm allowed to use the data: for sign-ins and what you do on a site, because the site can't work without it (you asked for the service). For the public data some projects collect about streams and donations, because it's of legitimate interest to the community and already public where it came from. You can object to that, and I'll remove you.</p>
+
+  <h2 id="home">Home page and status</h2>
+  <p>Nothing is kept. The light switch is remembered in your browser (<code>sw-lights</code>). The <a href="/status/">status page</a> asks <a href="https://uptimerobot.com/privacy/">UptimeRobot</a> for its numbers straight from your browser, so UptimeRobot sees your IP address.</p>
+
+  <h2 id="dgg-radio">DGG Radio</h2>
+  <ul>
+    <li><b>Signing in</b> uses destiny.gg. I keep your destiny.gg user ID, name, status, roles and features, and the flair worked out from them. destiny.gg's own login token is used once and thrown away. You stay signed in for 30 days with the cookie <code>dgg_radio_session</code>.</li>
+    <li><b>What you do</b> is kept for the station's history and stats: songs you queue, votes, seats, playlists, when you were last seen and last played, the station you're tuned to, and moderation done by or to you. Your name shows publicly on profiles, history, stats and the listener list; you can hide yourself from the listener list.</li>
+    <li><b>Chat stats.</b> When you first sign in, the radio asks <a href="https://polecat.me">polecat.me</a> for your word and emote counts in Destiny's chat, and keeps those counts.</li>
+    <li><b>Listener counts</b> use a random ID in your browser (<code>dgg-radio:visitor-id</code>), held only in the server's memory.</li>
+    <li><b>Other sites.</b> Songs play from YouTube and SoundCloud, which see your IP address and may set their own cookies. Emotes and flairs load from destiny.gg.</li>
+    <li><b>How long:</b> until you ask me to delete your account. Logging out ends the session at once.</li>
+  </ul>
+
+  <h2 id="dgg-karaoke">DGG Karaoke</h2>
+  <ul>
+    <li><b>Signing in</b> (only needed for the leaderboard) works like DGG Radio's: destiny.gg user ID, name, status, roles, features and flair, kept with a 30-day cookie, <code>dgg_karaoke_session</code>.</li>
+    <li><b>Leaderboard runs</b> keep your score, the notes you sang and the time, for good unless a better run replaces it or a moderator removes it.</li>
+    <li><b>Your microphone</b> is read in your browser to score you. A recording is uploaded only if you tick "Send my recording too", and then anyone can play it back. Phones used as microphones send pitch numbers, never sound; if they go through my server it passes them on without keeping them.</li>
+    <li><b>Your camera</b>, if you turn it on, records a few frames a second for the results screen in your browser. It's never uploaded.</li>
+    <li><b>Online rooms</b> keep random IDs only, forgotten 30 minutes after the room goes quiet. Player names and local scores stay in your browser.</li>
+    <li><b>Other sites.</b> Songs play from YouTube; menu music from SoundCloud. Online games may connect through Cloudflare's relay servers. Flags load from flagcdn.com.</li>
+  </ul>
+
+  <h2 id="glorp">Glorp</h2>
+  <p>The Android app, the iPhone test builds and the userscript. There's no analytics or crash-reporting service in any of them.</p>
+  <ul>
+    <li><b>On your device:</b> your destiny.gg login (encrypted with the phone's keystore, or in the iPhone's Keychain), settings, your last 20 sent messages, recent uploads, and the last crash, if any. Nothing leaves the device unless listed here.</li>
+    <li><b>Glorp's server</b> (glorp-api.strawwaffle.dev) keeps:
+      <ul>
+        <li><b>Settings sync</b>, only if you turn it on: your destiny.gg user ID and name, and your settings as you saved them (they can include other people's names, in hidden phrases or name icons). Until you press "Delete my synced settings". A device's sign-in is forgotten after 180 days unused, or when you log out.</li>
+        <li><b>Problem reports</b>, only when you press send: what you wrote, the app version and device model (in the browser, its user agent), the app's log and crash if you leave those on, and your name if you tick it. Deleted after 90 days.</li>
+        <li><b>Version counts:</b> once a day, which version you run, with no ID and no address. Only daily totals are kept, for 400 days, and they're <a href="/glorp/stats/">public</a>. Turning off "Check for updates" stops it.</li>
+        <li><b>Mentions:</b> to send mention alerts the server reads destiny.gg's public chat and holds the last 2 hours of messages in memory, never on disk.</li>
+      </ul>
+    </li>
+    <li><b>Other services Glorp talks to</b> see your IP address: destiny.gg, and depending on what you use, polecat.me, rustlesearch.dev, linkers.ooo, mitchdev.net, dinkdonk.mov, vyneer.me, DGG Radio, YouTube (through Grayjay's plugin), SoundCloud, Twitch, Kick, Rumble, AngelThump, Picarto, Vimeo, and GitHub for updates. <b>Link titles</b>, on unless you turn them off, ask the linked site (YouTube, Reddit, X via fxtwitter, TikTok and others) for a title as soon as a link appears in chat, so those sites see your IP address without you clicking.</li>
+    <li><b>Picture uploads</b> go only where you pick: femboy.beauty, catbox.moe (kept for good) or Litterbox (kept for a short time you choose). Glorp removes location, camera and date details from the picture first.</li>
+  </ul>
+
+  <h2 id="dgg-dvr">DGG DVR</h2>
+  <ul>
+    <li><b>About you:</b> nothing on a server. Your settings, positions, the names you highlight or hide, and recent uploads stay in your browser, and chat you've loaded is cached there to load faster.</li>
+    <li><b>Other sites your browser contacts:</b> YouTube (its normal player, which can set cookies), Kick for Kick recordings, vyneer.me for chat logs, Google's YouTube API when you paste a link, jsDelivr the first time you make a clip, and femboy.beauty or Litterbox if you upload one.</li>
+    <li><b>The Stremio and Nuvio addon</b> keeps no record of requests.</li>
+    <li><b>What it publishes:</b> recordings, titles and transcripts of public streams by Destiny and by the channels Destiny's chat watched, so that they can be searched. If you stream and want your transcripts out, email me.</li>
+  </ul>
+
+  <h2 id="dgg-against-malaria">DGG Against Malaria</h2>
+  <ul>
+    <li><b>Visitors:</b> nothing is kept. The page loads fonts from Google Fonts, which sees your IP address.</li>
+    <li><b>Raffle conductors</b> sign in with destiny.gg: I keep your destiny.gg user ID and name, when you were last seen, and a 30-day cookie, <code>raffle_session</code>. Conductors' names are shown with the draws and changes they make.</li>
+    <li><b>Donations</b> come from the public fundraiser page on <a href="https://www.againstmalaria.com/">againstmalaria.com</a>: the name, place, amount and message each donor chose to show there. If you donated and want your entry hidden here, email me.</li>
+  </ul>
+
+  <h2 id="dgg-awards">DGG Awards</h2>
+  <ul>
+    <li><b>Voting</b> needs a destiny.gg sign-in. I keep your destiny.gg user ID, name and account age, your votes, and a 7-day session cookie. Voting also stores a copy of your session with each vote, to catch duplicate voters. That copy can hold your IP address and browser when that check is switched on; this page will say so if it is.</li>
+    <li><b>Results</b> include a public review of the year's chat that names chatters, with message counts and quotes from Destiny's public chat.</li>
+    <li><b>Other sites:</b> destiny.gg for emotes and chat, video embeds from YouTube (no-cookie), Twitch, Streamable and Google Drive, and SoundCloud for music. Backups go to Google Drive and are kept for 60 days.</li>
+  </ul>
+
+  <h2 id="tracksnarkpac">TrackSnarkPac</h2>
+  <ul>
+    <li><b>Visitors:</b> nothing is kept. Fonts come from Google Fonts. Your theme and hidden rows stay in your browser.</li>
+    <li><b>What it publishes:</b> paid messages (Super Chats and gifts) from the public YouTube chat replays of the channels it tracks: the YouTube handle and channel ID, amount, message, time, and a small copy of the profile picture of people who paid more than one tracked channel. Ordinary chat messages aren't published. If you're listed and want to be removed, email me with your channel link.</li>
+  </ul>
+
+  <h2 id="others">Midterms and OBS overlays</h2>
+  <p>Neither keeps anything. Midterms publishes public data about candidates only, and loads Google Fonts. The OBS overlays keep their settings in the link you copy and load Google Fonts.</p>
+
+  <h2 id="analytics">Analytics</h2>
+  <p>DGG Radio and DGG Karaoke have used <a href="https://posthog.com/privacy">PostHog</a> to see which features get used and to catch errors.</p>
+  <ul>
+    <li><b>In your browser</b> it's switched off since 6 December 2026: no PostHog script, cookie or storage. If it comes back, it will ask you first, and this page will say what it records.</li>
+    <li><b>DGG Radio's server</b> still sends PostHog's EU servers a note of some actions (for example a song queued, a vote, a sign-in, a slow request) and of errors. The note carries the radio's internal number for your account, not your destiny.gg name, and no IP address. It's there to find bugs and see what gets used; email me to be left out.</li>
+  </ul>
+
+  <footer>
+    <a href="/">&larr; back to the board</a>
+    <span>strawwaffle.dev@proton.me</span>
+  </footer>
+</main>
+</body>
+</html>

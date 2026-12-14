@@ -54,7 +54,7 @@
 <main class="wrap">
   <div class="file">FILE SW-0003 / WHAT WE KEEP</div>
   <h1>PRIVACY</h1>
-  <p class="meta">Last changed 9 December 2026.</p>
+  <p class="meta">Last changed 14 December 2026.</p>
 
   <div class="box">
     <p>StrawWaffle is one person making free, non-commercial projects for the destiny.gg community. I'm the one responsible for the data on this page (the "controller", in GDPR terms). Write to <a href="mailto:strawwaffle.dev@proton.me">strawwaffle.dev@proton.me</a> for anything on this page: a copy of what I have about you, a correction, deletion, or an objection. I'll answer within a month.</p>
@@ -94,7 +94,7 @@
     <li><b>Chat stats.</b> When you first sign in, the radio asks <a href="https://polecat.me">polecat.me</a> for your word and emote counts in Destiny's chat, and keeps those counts.</li>
     <li><b>Listener counts</b> use a random ID in your browser (<code>dgg-radio:visitor-id</code>), held only in the server's memory.</li>
     <li><b>Other sites.</b> Songs play from YouTube and SoundCloud, which see your IP address and may set their own cookies. Emotes and flairs load from destiny.gg.</li>
-    <li><b>Usage stats</b> in your browser are off. If they're switched on again, the radio asks you first; see <a href="#analytics">Analytics</a>. The radio's server sends some to PostHog, described there too.</li>
+    <li><b>Usage stats and error reports</b> from your browser are sent only if you say yes when the radio asks; see <a href="#analytics">Analytics</a>. The radio's server sends some to PostHog, described there too.</li>
     <li><b>How long:</b> until you ask me to delete your account. Logging out ends the session at once.</li>
   </ul>
 
@@ -154,11 +154,11 @@
   <p>Neither keeps anything. Midterms publishes public data about candidates only. The OBS overlays keep their settings in the link you copy, and load the fonts you pick from Google Fonts, so Google sees the IP address of the computer running OBS.</p>
 
   <h2 id="analytics">Analytics</h2>
-  <p>DGG Radio and DGG Karaoke have used <a href="https://posthog.com/privacy">PostHog</a> to see which features get used and to catch errors.</p>
+  <p>DGG Radio and DGG Karaoke use <a href="https://posthog.com/privacy">PostHog</a> to see which features get used and to catch errors.</p>
   <ul>
-    <li><b>In your browser</b> it's switched off since 6 December 2026: no PostHog script, cookie or storage. If it comes back, it will ask you first, and this page will say what it records.</li>
+    <li><b>In your browser</b> it was switched off from 6 December 2026. DGG Radio switched it back on on 14 December, behind the question below; DGG Karaoke's is still off: no PostHog script, cookie or storage.</li>
     <li><b>DGG Karaoke, if it's switched back on,</b> asks once on the main menu, Yes or No. If your browser sends Do Not Track or Global Privacy Control, it doesn't ask and counts that as no. Nothing from PostHog loads before you say yes. After a yes, your browser sends PostHog's EU servers the songs you start and finish with their scores, song ratings, the menus and features you use, what you click, and errors. They're tied to a random ID and a random made-up name kept in your browser (<code>posthog-user-id</code>, <code>posthog-user-name</code> and PostHog's own <code>ph_</code> keys), not to your destiny.gg name. Nothing records your screen. PostHog sees your IP address when your browser connects to it. Your answer is kept in <code>settings-analytics-consent</code>; switching "Share usage stats" off in Settings stops it and deletes the ID and PostHog's keys from your browser.</li>
-    <li><b>DGG Radio, if it's switched back on,</b> asks once, in a box in the corner of the page, Yes or No. If your browser sends Do Not Track or Global Privacy Control, it doesn't ask and counts that as no. Nothing from PostHog loads or is stored before you say yes. After a yes, your browser sends PostHog's EU servers the pages you open on the radio, when you start listening and on which service, when the station connection comes up, and errors (for a failed search, what you searched for). When an error happens, PostHog also keeps a replay of the page leading up to it, with what you typed hidden. It's tied to a random ID kept in your browser (PostHog's own <code>ph_</code> keys, no cookie), and while you're signed in, to the radio's internal number for your account, your role and your team, not your destiny.gg name. PostHog sees your IP address when your browser connects to it. Your answer is kept in <code>dgg-radio:analytics</code>; unticking "Share usage stats" at the bottom of the Listen page stops it and deletes PostHog's keys from your browser. The listen and card embeds and the player card never load it.</li>
+    <li><b>DGG Radio</b> asks once, in a box in the corner of the page, Yes or No. If your browser sends Do Not Track or Global Privacy Control, it doesn't ask and counts that as no. Nothing from PostHog loads or is stored before you say yes. After a yes, your browser sends PostHog's EU servers the pages you open on the radio, when you start listening and on which service, when the station connection comes up, and errors (for a failed search, what you searched for). When an error happens, PostHog also keeps a replay of the page leading up to it, with what you typed hidden, and the page's console messages; a visit where nothing goes wrong is never sent. It's tied to a random ID kept in your browser (PostHog's own <code>ph_</code> keys, no cookie), and while you're signed in, to the radio's internal number for your account, your role and your team, not your destiny.gg name. PostHog sees your IP address when your browser connects to it. Your answer is kept in <code>dgg-radio:analytics</code>; unticking "Share usage stats" at the bottom of the Listen page stops it and deletes PostHog's keys from your browser. The listen and card embeds and the player card never load it.</li>
     <li><b>DGG Radio's server</b> still sends PostHog's EU servers a note of some actions (for example a song queued, a vote, a sign-in, a slow request) and of errors. The note carries the radio's internal number for your account, not your destiny.gg name, and no IP address. It's there to find bugs and see what gets used; email me to be left out.</li>
   </ul>
 

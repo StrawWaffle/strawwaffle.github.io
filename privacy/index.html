@@ -153,19 +153,20 @@
 
   <h2 id="age-of-emotes">Age of Emotes</h2>
   <ul>
-    <li><b>Playing against the CPU</b> and VOD mode keep nothing on a server. A VOD run in progress and your sound settings stay in your browser (<code>aoe-vod-run</code>, <code>aoe.audio</code>).</li>
+    <li><b>Playing against the CPU</b> and VOD mode keep nothing on a server. A VOD run in progress and your sound settings stay in your browser (<code>aoe-vod-run-v2</code>, <code>aoe.audio</code>).</li>
+    <li><b>Error reports.</b> When something on the page breaks, your browser sends the error, where in the code it happened, the page's address and the game's version to PostHog's EU servers, so I can fix it. Nothing else: no page views, clicks, screen recordings or IDs, and nothing is stored in your browser. PostHog sees your IP address when your browser connects to it and is set to throw it away. If your browser sends Do Not Track or Global Privacy Control, nothing is sent. See <a href="#analytics">Analytics</a>.</li>
     <li><b>Signing in</b> (only needed for online matches) uses destiny.gg. I keep your destiny.gg user ID and name, when you first and last signed in, and a 30-day cookie, <code>aoe_session</code>. destiny.gg's own login token is used once and thrown away.</li>
     <li><b>Your YEE or PEPE team.</b> When you sign in, at most once a day, the game asks my own archive of Destiny's public chat how many of your messages from the last 12 months say yee or pepe. Three out of four one way puts you on that team, otherwise on neither. I keep only the team and when it was checked, not the counts.</li>
     <li><b>Online matches</b> keep who played whom, who won, how and how long it took, and when. Your opponent sees your destiny.gg name and your team during the match. The menu shows the YEE vs PEPE war: a running count of online wins by team, with no names.</li>
-    <li><b>Other sites:</b> none. Emotes, music and fonts load from strawwaffle.dev.</li>
-    <li><b>How long:</b> until you ask me to delete your account. Logging out ends the session at once.</li>
+    <li><b>Other sites:</b> PostHog for error reports, as above. Emotes, music and fonts load from strawwaffle.dev.</li>
+    <li><b>How long:</b> until you ask me to delete your account; error reports for PostHog's retention period. Logging out ends the session at once.</li>
   </ul>
 
   <h2 id="others">Midterms and OBS overlays</h2>
   <p>Neither keeps anything. Midterms publishes public data about candidates only. The OBS overlays keep their settings in the link you copy, and load the fonts you pick from Google Fonts, so Google sees the IP address of the computer running OBS.</p>
 
   <h2 id="analytics">Analytics</h2>
-  <p>DGG Radio and DGG Karaoke use <a href="https://posthog.com/privacy">PostHog</a> to see which features get used and to catch errors.</p>
+  <p>DGG Radio and DGG Karaoke use <a href="https://posthog.com/privacy">PostHog</a> to see which features get used and to catch errors. Age of Emotes uses it for error reports only, described in <a href="#age-of-emotes">its section</a>.</p>
   <ul>
     <li><b>In your browser</b> it was switched off from 6 December 2026. DGG Radio switched it back on on 14 December, behind the question below; DGG Karaoke's is still off: no PostHog script, cookie or storage.</li>
     <li><b>DGG Karaoke, if it's switched back on,</b> asks once on the main menu, Yes or No. If your browser sends Do Not Track or Global Privacy Control, it doesn't ask and counts that as no. Nothing from PostHog loads before you say yes. After a yes, your browser sends PostHog's EU servers the songs you start and finish with their scores, song ratings, the menus and features you use, what you click, and errors. They're tied to a random ID and a random made-up name kept in your browser (<code>posthog-user-id</code>, <code>posthog-user-name</code> and PostHog's own <code>ph_</code> keys), not to your destiny.gg name. Nothing records your screen. PostHog sees your IP address when your browser connects to it. Your answer is kept in <code>settings-analytics-consent</code>; switching "Share usage stats" off in Settings stops it and deletes the ID and PostHog's keys from your browser.</li>

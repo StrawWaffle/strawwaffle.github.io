@@ -1,0 +1,148 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Emotes · StrawWaffle</title>
+<meta name="robots" content="noindex">
+<link rel="icon" type="image/png" href="/favicon.png">
+<meta name="description" content="Every destiny.gg emote, drawn and animated as in chat, searchable by name.">
+<link rel="preconnect" href="https://r2cdn.destiny.gg">
+<link rel="stylesheet" href="https://r2cdn.destiny.gg/emotes/emotes.css">
+<link rel="preload" href="/fonts/special-elite-latin.woff2" as="font" type="font/woff2" crossorigin>
+<style>
+  @font-face { font-family: 'Special Elite'; font-style: normal; font-weight: 400; font-display: swap; src: url(/fonts/special-elite-latin.woff2) format('woff2'); }
+  @font-face { font-family: 'Special Elite fallback'; src: local('Courier New'), local('CourierNewPSMT'); size-adjust: 87.56%; ascent-override: 80.3%; descent-override: 33.9%; line-gap-override: 0%; }
+  :root {
+    --page: #16131a;
+    --paper: #26212b;
+    --text: #ece3d2;
+    --soft: #bfb5a5;
+    --faint: #938a7c;
+    --rule: #ffffff26;
+    --mustard: #f2c14e;
+    --teal: #3fb8b0;
+    --type: 'Special Elite', 'Special Elite fallback', 'Courier New', monospace;
+    color-scheme: dark;
+  }
+  :root.lit { --page: #4a4253; --paper: #5c5266; --soft: #ddd4c4; --faint: #bcb09e; --rule: #ffffff38; --teal: #7fe0d8; --mustard: #ffd77a; }
+  * { box-sizing: border-box; }
+  html { background: var(--page); }
+  body { margin: 0; min-height: 100vh; background: var(--page); color: var(--text); font: 15px/1.5 system-ui, -apple-system, sans-serif; }
+  a { color: var(--text); }
+  a:hover { color: var(--mustard); }
+  :focus-visible { outline: 2px dashed var(--mustard); outline-offset: 2px; }
+
+  .wrap { max-width: 1100px; margin: 0 auto; padding: 32px 16px 40px; }
+  h1 { font: 32px var(--type); letter-spacing: 1px; margin: 0 0 6px; }
+  .meta { margin: 0 0 18px; color: var(--soft); font-size: 14px; }
+
+  .bar { position: sticky; top: 0; z-index: 2; display: flex; gap: 10px; align-items: center; flex-wrap: wrap; padding: 10px 0; background: var(--page); }
+  .bar input { flex: 1 1 220px; min-width: 0; font: 18px var(--type); color: var(--text); background: var(--paper); border: 2px solid var(--rule); padding: 8px 10px; }
+  .bar input:focus { border-color: var(--mustard); outline: none; }
+  .bar label { color: var(--soft); font-size: 14px; display: flex; gap: 6px; align-items: center; }
+  .count { font: 14px var(--type); color: var(--faint); min-width: 7ch; }
+
+  ul { list-style: none; margin: 8px 0 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(124px, 1fr)); gap: 8px; }
+  li[hidden] { display: none; }
+  li button {
+    width: 100%; height: 100%; min-height: 104px; display: flex; flex-direction: column; align-items: center; justify-content: space-between; gap: 6px;
+    padding: 12px 6px 8px; background: var(--paper); color: var(--text); border: 1px solid transparent; cursor: pointer; font: inherit;
+  }
+  li button:hover { border-color: var(--rule); }
+  .big li button { min-height: 150px; }
+  /* The box an emote sits in, like a chat line's .text (some rules in emotes.css need it). */
+  li .text { flex: 1; display: flex; align-items: center; justify-content: center; min-height: 40px; max-width: 100%; }
+  .big li .text { zoom: 2; }
+  .name { font-size: 13px; color: var(--soft); overflow-wrap: anywhere; text-align: center; }
+  li button.copied .name { color: var(--teal); }
+
+  /* The base rule chat's own stylesheet gives emotes; emotes.css sizes and animates them. */
+  .emote { display: inline-block; position: relative; overflow: hidden; vertical-align: middle; background-repeat: no-repeat; background-position: 0 0; flex: none; }
+
+  .none { color: var(--soft); margin: 24px 0; }
+  footer { margin-top: 32px; color: var(--faint); font-size: 13px; }
+</style>
+<script>try { if (localStorage.getItem('sw-lights') === 'on') document.documentElement.classList.add('lit'); } catch (e) {}</script>
+</head>
+<body>
+<main class="wrap">
+  <h1>Emotes</h1>
+  <p class="meta">All {{COUNT}} destiny.gg emotes (list from {{DATE}}), drawn by destiny.gg's own emote stylesheet, so holiday versions show in season. Hover one to play it again; click to copy its name.</p>
+  <div class="bar">
+    <input id="q" type="search" placeholder="Search emotes" aria-label="Search emotes" autocomplete="off" spellcheck="false">
+    <span class="count" id="count" aria-live="polite"></span>
+    <label><input type="checkbox" id="big"> Bigger</label>
+  </div>
+  <ul id="list">
+{{TILES}}
+  </ul>
+  <p class="none" id="none" hidden>No emote by that name.</p>
+  <footer><a href="/">strawwaffle.dev</a> · pictures and animations © their makers, served by destiny.gg</footer>
+</main>
+<script>
+(() => {
+  const q = document.getElementById('q');
+  const big = document.getElementById('big');
+  const count = document.getElementById('count');
+  const none = document.getElementById('none');
+  const items = [...document.querySelectorAll('#list li')];
+  const total = items.length;
+
+  // Draw an emote only once it's near the screen, so the page doesn't fetch every picture at once.
+  const io = new IntersectionObserver((entries) => {
+    for (const e of entries) {
+      if (!e.isIntersecting) continue;
+      const s = e.target;
+      s.classList.add(s.dataset.e);
+      io.unobserve(s);
+    }
+  }, { rootMargin: '400px 0px' });
+  document.querySelectorAll('.emote[data-e]').forEach((s) => io.observe(s));
+
+  function filter() {
+    const t = q.value.trim().toLowerCase();
+    let shown = 0;
+    for (const li of items) {
+      const hit = !t || li.firstElementChild.dataset.n.includes(t);
+      li.hidden = !hit;
+      if (hit) shown++;
+    }
+    count.textContent = t ? `${shown} / ${total}` : `${total}`;
+    none.hidden = shown > 0;
+    const url = new URL(location.href);
+    if (t) url.searchParams.set('q', q.value.trim()); else url.searchParams.delete('q');
+    history.replaceState(null, '', url);
+  }
+
+  q.value = new URLSearchParams(location.search).get('q') || '';
+  q.addEventListener('input', filter);
+  filter();
+
+  try { big.checked = localStorage.getItem('sw-emotes-big') === 'on'; } catch (e) {}
+  const setBig = () => {
+    document.body.classList.toggle('big', big.checked);
+    try { localStorage.setItem('sw-emotes-big', big.checked ? 'on' : 'off'); } catch (e) {}
+  };
+  big.addEventListener('change', setBig);
+  setBig();
+
+  document.addEventListener('keydown', (e) => {
+    if (e.key === '/' && document.activeElement !== q) { e.preventDefault(); q.focus(); q.select(); }
+  });
+
+  document.getElementById('list').addEventListener('click', async (e) => {
+    const b = e.target.closest('button');
+    if (!b) return;
+    const n = b.querySelector('[data-e]').dataset.e;
+    const name = b.querySelector('.name');
+    try { await navigator.clipboard.writeText(n); } catch (err) { return; }
+    b.classList.add('copied');
+    name.textContent = 'copied';
+    clearTimeout(b._t);
+    b._t = setTimeout(() => { name.textContent = n; b.classList.remove('copied'); }, 900);
+  });
+})();
+</script>
+</body>
+</html>

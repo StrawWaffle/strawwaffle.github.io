@@ -44,7 +44,10 @@
   .bar input:focus { border-color: var(--mustard); outline: none; }
   .bar label { color: var(--soft); font-size: 14px; white-space: nowrap; display: flex; gap: 6px; align-items: center; }
   .count { font: 14px var(--type); color: var(--faint); min-width: 7ch; }
+  .bar select { font: 14px var(--type); color: var(--text); background: var(--paper); border: 1px solid var(--rule); padding: 6px 8px; }
+  .bar select:focus { border-color: var(--mustard); outline: none; }
 
+  ul[hidden] { display: none; }
   ul { list-style: none; margin: 8px 0 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(124px, 1fr)); gap: 8px; }
   li[hidden] { display: none; }
   li button {
@@ -96,10 +99,21 @@
 <body>
 <main class="wrap">
   <h1>Emotes</h1>
-  <p class="meta">All 349 destiny.gg emotes (list from 23 Dec 2026), drawn by destiny.gg's own emote stylesheet, so holiday versions show in season. Click one to see every version it has had since 2020; hover to play it again.</p>
+  <p class="meta">All 349 destiny.gg emotes (list from 23 Dec 2026), drawn by destiny.gg's own emote stylesheet, so holiday versions show in season. Click one to see every version it has had since 2020, or switch to "Every version" to scan all of them at once; hover to play it again.</p>
   <div class="bar">
     <input id="q" type="search" placeholder="Search emotes" aria-label="Search emotes" autocomplete="off" spellcheck="false">
     <span class="count" id="count" aria-live="polite"></span>
+    <select id="view" aria-label="View">
+      <option value="one">One per emote</option>
+      <option value="all">Every version</option>
+    </select>
+    <select id="theme" aria-label="Theme" hidden>
+      <option value="0">All themes</option>
+      <option value="1">Normal</option>
+      <option value="2">Christmas</option>
+      <option value="3">Halloween</option>
+      <option value="4">Pride</option>
+    </select>
     <label><input type="checkbox" id="gone"> Removed (98)</label>
     <label><input type="checkbox" id="big"> Bigger</label>
   </div>
@@ -454,7 +468,8 @@
 <li><button type="button" data-n="zoomer"><span class="text"><span class="emote" data-e="ZOOMER"></span></span><span class="name">ZOOMER</span></button></li>
 <li><button type="button" data-n="zoomersippy"><span class="text"><span class="emote" data-e="ZoomerSippy"></span></span><span class="name">ZoomerSippy</span></button></li>
   </ul>
-  <p class="none" id="none" hidden>No emote by that name.</p>
+  <ul id="all" hidden></ul>
+  <p class="none" id="none" hidden>Nothing matches.</p>
   <footer><a href="/">strawwaffle.dev</a> · pictures and animations © their makers; current ones served by destiny.gg, older ones from <a href="/dgg-dvr/">DGG DVR</a>'s emote history</footer>
 </main>
 <dialog id="dlg" aria-labelledby="dname">
@@ -469,7 +484,8 @@
 (() => {
   const $ = (id) => document.getElementById(id);
   const q = $('q'), big = $('big'), gone = $('gone'), count = $('count'), none = $('none'), list = $('list');
-  const dlg = $('dlg'), dbody = $('dbody');
+  const dlg = $('dlg'), dbody = $('dbody'), view = $('view'), theme = $('theme'), allList = $('all');
+  let allItems = null;
   let items = [...list.querySelectorAll('li')];
   const THEMES = ['', 'Normal', 'Christmas', 'Halloween', 'Pride'];
   const MONTHS = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
@@ -514,14 +530,19 @@
 
   function filter() {
     const t = q.value.trim().toLowerCase();
-    let shown = 0;
-    for (const li of items) {
-      const hit = (!li.classList.contains('gone') || gone.checked) && (!t || li.firstElementChild.dataset.n.includes(t));
+    const every = view.value === 'all' && allItems;
+    const th = every ? theme.value : '0';
+    const these = every ? allItems : items;
+    let shown = 0, all = 0;
+    for (const li of these) {
+      const b = li.firstElementChild;
+      const ok = (!li.classList.contains('gone') || gone.checked) && (th === '0' || b.dataset.t === th);
+      const hit = ok && (!t || b.dataset.n.includes(t));
       li.hidden = !hit;
+      if (ok) all++;
       if (hit) shown++;
     }
-    const all = items.filter((li) => gone.checked || !li.classList.contains('gone')).length;
-    count.textContent = t ? `${shown} / ${all}` : `${all}`;
+    count.textContent = shown === all ? `${all}` : `${shown} / ${all}`;
     none.hidden = shown > 0;
     const url = new URL(location.href);
     if (t) url.searchParams.set('q', q.value.trim()); else url.searchParams.delete('q');
@@ -551,16 +572,56 @@
     list.append(...items);
   }
 
+  // Every version: one tile per picture, by name and then oldest first.
+  async function buildAll() {
+    if (allItems) return;
+    const d = await loadData();
+    data_base = d.base;
+    const gone = new Set(d.removed);
+    const frag = document.createDocumentFragment();
+    const names = Object.keys(d.emotes).sort((a, b) => a.toLowerCase().localeCompare(b.toLowerCase()));
+    for (const n of names) {
+      for (const v of d.emotes[n]) {
+        const li = el('li', gone.has(n) ? 'gone' : '');
+        const b = el('button'); b.type = 'button'; b.dataset.n = n.toLowerCase(); b.dataset.t = v.t;
+        if (gone.has(n)) b.dataset.gone = n; else b.dataset.live = n;
+        const t = el('span', 'text'); t.append(pic(v, true));
+        b.append(t, el('span', 'name', n), el('span', `tag t${v.t}`, `${THEMES[v.t]} · ${month(v.spans[0][0])}`));
+        li.append(b); frag.append(li);
+      }
+    }
+    allList.append(frag);
+    allItems = [...allList.children];
+  }
+
+  async function setView() {
+    const every = view.value === 'all';
+    try { localStorage.setItem('sw-emotes-view', view.value); } catch (e) {}
+    if (every) {
+      try { await buildAll(); } catch (e) { view.value = 'one'; return setView(); }
+    }
+    list.hidden = every; allList.hidden = !every; theme.hidden = !every;
+    filter();
+  }
+  view.addEventListener('change', setView);
+  theme.addEventListener('change', filter);
+  allList.addEventListener('click', (e) => {
+    const b = e.target.closest('button');
+    if (b) open(b.dataset.gone || b.dataset.live, !!b.dataset.gone);
+  });
+
   q.value = new URLSearchParams(location.search).get('q') || '';
   q.addEventListener('input', filter);
   try { gone.checked = localStorage.getItem('sw-emotes-removed') === 'on'; } catch (e) {}
   gone.addEventListener('change', async () => {
     try { localStorage.setItem('sw-emotes-removed', gone.checked ? 'on' : 'off'); } catch (e) {}
     if (gone.checked) { try { await addGone(); } catch (e) { goneAdded = false; gone.checked = false; } }
+    // The removed emotes' versions are already in the every-version list.
     filter();
   });
   if (gone.checked) addGone().then(filter, () => { goneAdded = false; gone.checked = false; filter(); });
-  filter();
+  try { if (localStorage.getItem('sw-emotes-view') === 'all') view.value = 'all'; } catch (e) {}
+  setView();
 
   try { big.checked = localStorage.getItem('sw-emotes-big') === 'on'; } catch (e) {}
   const setBig = () => {

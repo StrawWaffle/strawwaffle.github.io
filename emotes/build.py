@@ -73,7 +73,7 @@ def parse(css):
     css = re.sub(r"/\*.*?\*/", "", css, flags=re.S)
     out = defaultdict(dict)
     for sel, body in RULE.findall(css):
-        m = re.fullmatch(r"\s*\.emote\.([A-Za-z0-9_\-]+)\s*", sel)
+        m = re.fullmatch(r"\s*(?:\.text\s*>\s*)?\.emote\.([A-Za-z0-9_\-]+)\s*", sel)
         if not m:
             continue
         e = out[m.group(1)]

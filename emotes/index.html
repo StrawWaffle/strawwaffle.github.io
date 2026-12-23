@@ -22,10 +22,12 @@
     --rule: #ffffff26;
     --mustard: #f2c14e;
     --teal: #3fb8b0;
+    --coral: #ff8a6e;
+    --lavender: #b9a2f0;
     --type: 'Special Elite', 'Special Elite fallback', 'Courier New', monospace;
     color-scheme: dark;
   }
-  :root.lit { --page: #4a4253; --paper: #5c5266; --soft: #ddd4c4; --faint: #bcb09e; --rule: #ffffff38; --teal: #7fe0d8; --mustard: #ffd77a; }
+  :root.lit { --page: #4a4253; --paper: #5c5266; --soft: #ddd4c4; --faint: #bcb09e; --rule: #ffffff38; --teal: #7fe0d8; --mustard: #ffd77a; --coral: #ffb09c; --lavender: #d6c8ff; }
   * { box-sizing: border-box; }
   html { background: var(--page); }
   body { margin: 0; min-height: 100vh; background: var(--page); color: var(--text); font: 15px/1.5 system-ui, -apple-system, sans-serif; }
@@ -40,7 +42,7 @@
   .bar { position: sticky; top: 0; z-index: 2; display: flex; gap: 10px; align-items: center; flex-wrap: wrap; padding: 10px 0; background: var(--page); }
   .bar input { flex: 1 1 220px; min-width: 0; font: 18px var(--type); color: var(--text); background: var(--paper); border: 2px solid var(--rule); padding: 8px 10px; }
   .bar input:focus { border-color: var(--mustard); outline: none; }
-  .bar label { color: var(--soft); font-size: 14px; display: flex; gap: 6px; align-items: center; }
+  .bar label { color: var(--soft); font-size: 14px; white-space: nowrap; display: flex; gap: 6px; align-items: center; }
   .count { font: 14px var(--type); color: var(--faint); min-width: 7ch; }
 
   ul { list-style: none; margin: 8px 0 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(124px, 1fr)); gap: 8px; }
@@ -55,10 +57,36 @@
   li .text { flex: 1; display: flex; align-items: center; justify-content: center; min-height: 40px; max-width: 100%; }
   .big li .text { zoom: 2; }
   .name { font-size: 13px; color: var(--soft); overflow-wrap: anywhere; text-align: center; }
-  li button.copied .name { color: var(--teal); }
 
   /* The base rule chat's own stylesheet gives emotes; emotes.css sizes and animates them. */
   .emote { display: inline-block; position: relative; overflow: hidden; vertical-align: middle; background-repeat: no-repeat; background-position: 0 0; flex: none; }
+
+  li.gone .name { color: var(--faint); text-decoration: line-through; }
+  .tag { font: 11px var(--type); color: var(--faint); }
+
+  /* Pictures from our emote history: a strip shows one frame and steps through the rest. */
+  .pic { display: inline-block; flex: none; background-repeat: no-repeat; background-position: 0 0; vertical-align: middle; }
+  .pic.play { animation: strip var(--d) steps(var(--n)) infinite; }
+  @keyframes strip { to { background-position: var(--end) 0; } }
+  img.pic { image-rendering: auto; }
+  @media (prefers-reduced-motion: reduce) { .pic.play { animation: none; } }
+
+  dialog { width: min(760px, calc(100vw - 32px)); max-height: calc(100vh - 48px); padding: 0; border: 0; border-top: 3px solid var(--mustard); background: var(--paper); color: var(--text); }
+  dialog::backdrop { background: #000a; }
+  .dhead { position: sticky; top: 0; z-index: 1; display: flex; gap: 12px; align-items: center; flex-wrap: wrap; padding: 14px 16px; background: var(--paper); border-bottom: 1px dashed var(--rule); }
+  .dhead h2 { font: 24px var(--type); margin: 0; flex: 1; min-width: 0; overflow-wrap: anywhere; }
+  .dhead button { font: 14px var(--type); color: var(--text); background: var(--page); border: 1px solid var(--rule); padding: 5px 10px; cursor: pointer; }
+  .dhead button:hover { border-color: var(--mustard); }
+  .dbody { padding: 12px 16px 16px; }
+  .dbody > p { margin: 0 0 12px; color: var(--soft); font-size: 14px; }
+  .vers { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 8px; }
+  .vers li { background: var(--page); padding: 10px; display: flex; flex-direction: column; gap: 6px; }
+  .vers .box { display: flex; align-items: center; justify-content: center; min-height: 80px; overflow: hidden; }
+  .vers .box > * { zoom: 2; }
+  .vers .theme { font: 14px var(--type); }
+  .t1 { color: var(--text); } .t2 { color: var(--coral); } .t3 { color: var(--mustard); } .t4 { color: var(--lavender); }
+  .vers .when, .vers .info { font-size: 12px; color: var(--soft); margin: 0; }
+  .note { font-size: 12px; color: var(--faint); margin: 14px 0 0; }
 
   .none { color: var(--soft); margin: 24px 0; }
   footer { margin-top: 32px; color: var(--faint); font-size: 13px; }
@@ -68,10 +96,11 @@
 <body>
 <main class="wrap">
   <h1>Emotes</h1>
-  <p class="meta">All 349 destiny.gg emotes (list from 23 Dec 2026), drawn by destiny.gg's own emote stylesheet, so holiday versions show in season. Hover one to play it again; click to copy its name.</p>
+  <p class="meta">All 349 destiny.gg emotes (list from 23 Dec 2026), drawn by destiny.gg's own emote stylesheet, so holiday versions show in season. Click one to see every version it has had since 2020; hover to play it again.</p>
   <div class="bar">
     <input id="q" type="search" placeholder="Search emotes" aria-label="Search emotes" autocomplete="off" spellcheck="false">
     <span class="count" id="count" aria-live="polite"></span>
+    <label><input type="checkbox" id="gone"> Removed (98)</label>
     <label><input type="checkbox" id="big"> Bigger</label>
   </div>
   <ul id="list">
@@ -426,45 +455,111 @@
 <li><button type="button" data-n="zoomersippy"><span class="text"><span class="emote" data-e="ZoomerSippy"></span></span><span class="name">ZoomerSippy</span></button></li>
   </ul>
   <p class="none" id="none" hidden>No emote by that name.</p>
-  <footer><a href="/">strawwaffle.dev</a> · pictures and animations © their makers, served by destiny.gg</footer>
+  <footer><a href="/">strawwaffle.dev</a> · pictures and animations © their makers; current ones served by destiny.gg, older ones from <a href="/dgg-dvr/">DGG DVR</a>'s emote history</footer>
 </main>
+<dialog id="dlg" aria-labelledby="dname">
+  <div class="dhead">
+    <h2 id="dname"></h2>
+    <button type="button" id="copy">Copy name</button>
+    <button type="button" id="close">Close</button>
+  </div>
+  <div class="dbody" id="dbody"></div>
+</dialog>
 <script>
 (() => {
-  const q = document.getElementById('q');
-  const big = document.getElementById('big');
-  const count = document.getElementById('count');
-  const none = document.getElementById('none');
-  const items = [...document.querySelectorAll('#list li')];
-  const total = items.length;
+  const $ = (id) => document.getElementById(id);
+  const q = $('q'), big = $('big'), gone = $('gone'), count = $('count'), none = $('none'), list = $('list');
+  const dlg = $('dlg'), dbody = $('dbody');
+  let items = [...list.querySelectorAll('li')];
+  const THEMES = ['', 'Normal', 'Christmas', 'Halloween', 'Pride'];
+  const MONTHS = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
 
   // Draw an emote only once it's near the screen, so the page doesn't fetch every picture at once.
   const io = new IntersectionObserver((entries) => {
     for (const e of entries) {
       if (!e.isIntersecting) continue;
       const s = e.target;
-      s.classList.add(s.dataset.e);
+      if (s.dataset.e) s.classList.add(s.dataset.e);
+      else if (s.dataset.bg) s.style.backgroundImage = s.dataset.bg;
       io.unobserve(s);
     }
   }, { rootMargin: '400px 0px' });
   document.querySelectorAll('.emote[data-e]').forEach((s) => io.observe(s));
 
+  let data = null;
+  const loadData = () => data || (data = fetch('versions.json').then((r) => { if (!r.ok) throw new Error(r.status); return r.json(); }));
+
+  const el = (tag, cls, text) => { const x = document.createElement(tag); if (cls) x.className = cls; if (text != null) x.textContent = text; return x; };
+  const month = (d) => d ? `${MONTHS[+d.slice(5, 7) - 1]} ${d.slice(0, 4)}` : 'now';
+  const day = (d) => `${+d.slice(8, 10)} ${MONTHS[+d.slice(5, 7) - 1]} ${d.slice(0, 4)}`;
+  const span = ([a, b]) => { const x = month(a), y = month(b); return x === y ? x : `${x} – ${y}`; };
+
+  // One picture from the history. Strips show a frame and step through the rest.
+  function pic(v, lazy) {
+    const url = `url("${data_base}${v.img}")`;
+    let w = v.fw || v.w, h = v.h;
+    if (h > 64) { w = Math.round(w * 64 / h); h = 64; }
+    if (v.fw) {
+      const s = el('span', 'pic');
+      s.style.width = v.fw + 'px'; s.style.height = v.h + 'px';
+      if (lazy) { s.dataset.bg = url; io.observe(s); } else s.style.backgroundImage = url;
+      if (v.n) { s.classList.add('play'); s.style.setProperty('--n', v.n); s.style.setProperty('--d', v.d + 's'); s.style.setProperty('--end', -(v.n * v.fw) + 'px'); }
+      return s;
+    }
+    const i = el('img', 'pic');
+    i.src = data_base + v.img; i.width = w; i.height = h; i.alt = ''; i.loading = 'lazy'; i.decoding = 'async';
+    return i;
+  }
+  let data_base = '';
+
   function filter() {
     const t = q.value.trim().toLowerCase();
     let shown = 0;
     for (const li of items) {
-      const hit = !t || li.firstElementChild.dataset.n.includes(t);
+      const hit = (!li.classList.contains('gone') || gone.checked) && (!t || li.firstElementChild.dataset.n.includes(t));
       li.hidden = !hit;
       if (hit) shown++;
     }
-    count.textContent = t ? `${shown} / ${total}` : `${total}`;
+    const all = items.filter((li) => gone.checked || !li.classList.contains('gone')).length;
+    count.textContent = t ? `${shown} / ${all}` : `${all}`;
     none.hidden = shown > 0;
     const url = new URL(location.href);
     if (t) url.searchParams.set('q', q.value.trim()); else url.searchParams.delete('q');
     history.replaceState(null, '', url);
   }
 
+  // Removed emotes: a tile each, drawn from its last normal picture.
+  let goneAdded = false;
+  async function addGone() {
+    if (goneAdded) return;
+    goneAdded = true;
+    const d = await loadData();
+    data_base = d.base;
+    const frag = document.createDocumentFragment();
+    for (const n of d.removed) {
+      const vs = d.emotes[n];
+      const last = [...vs].reverse().find((v) => v.t === 1) || vs[vs.length - 1];
+      const li = el('li', 'gone');
+      const b = el('button'); b.type = 'button'; b.dataset.n = n.toLowerCase(); b.dataset.gone = n;
+      const t = el('span', 'text'); t.append(pic(last, true));
+      const end = vs.map((v) => v.spans[v.spans.length - 1][1]).filter(Boolean).sort().pop();
+      b.append(t, el('span', 'name', n), el('span', 'tag', end ? `removed ${month(end)}` : 'removed'));
+      li.append(b); frag.append(li);
+    }
+    list.append(frag);
+    items = [...list.querySelectorAll('li')].sort((a, b) => a.firstElementChild.dataset.n.localeCompare(b.firstElementChild.dataset.n));
+    list.append(...items);
+  }
+
   q.value = new URLSearchParams(location.search).get('q') || '';
   q.addEventListener('input', filter);
+  try { gone.checked = localStorage.getItem('sw-emotes-removed') === 'on'; } catch (e) {}
+  gone.addEventListener('change', async () => {
+    try { localStorage.setItem('sw-emotes-removed', gone.checked ? 'on' : 'off'); } catch (e) {}
+    if (gone.checked) { try { await addGone(); } catch (e) { goneAdded = false; gone.checked = false; } }
+    filter();
+  });
+  if (gone.checked) addGone().then(filter, () => { goneAdded = false; gone.checked = false; filter(); });
   filter();
 
   try { big.checked = localStorage.getItem('sw-emotes-big') === 'on'; } catch (e) {}
@@ -476,20 +571,71 @@
   setBig();
 
   document.addEventListener('keydown', (e) => {
-    if (e.key === '/' && document.activeElement !== q) { e.preventDefault(); q.focus(); q.select(); }
+    if (e.key === '/' && document.activeElement !== q && !dlg.open) { e.preventDefault(); q.focus(); q.select(); }
   });
 
-  document.getElementById('list').addEventListener('click', async (e) => {
+  // The versions panel.
+  let current = '';
+  async function open(n, isGone) {
+    current = n;
+    $('dname').textContent = n;
+    $('copy').textContent = 'Copy name';
+    dbody.replaceChildren(el('p', null, 'Loading versions…'));
+    if (!dlg.open) dlg.showModal();
+    history.replaceState(null, '', '#' + encodeURIComponent(n));
+    let d;
+    try { d = await loadData(); } catch (e) { dbody.replaceChildren(el('p', null, 'Couldn’t load the versions.')); return; }
+    if (current !== n) return;
+    data_base = d.base;
+    const vs = d.emotes[n] || [];
+    const parts = [];
+    if (!isGone) {
+      const now = el('div', 'box');
+      const t = el('span', 'text'); const e = el('span', `emote ${n}`); t.append(e); now.append(t);
+      const p = el('p'); p.append('Now, as chat shows it: '); p.append(now);
+      parts.push(p);
+    }
+    if (!vs.length) parts.push(el('p', null, 'No older pictures in our history yet (it’s newer than the last copy we have).'));
+    else parts.push(el('p', null, `${vs.length} picture${vs.length > 1 ? 's' : ''} since 2020, oldest first:`));
+    const ul = el('ul', 'vers');
+    for (const v of vs) {
+      const li = el('li');
+      const box = el('div', 'box'); box.append(pic(v, false));
+      li.append(box, el('span', `theme t${v.t}`, THEMES[v.t] || 'Normal'));
+      li.append(el('p', 'when', 'In use: ' + v.spans.map(span).join(', ')));
+      const info = [];
+      if (v.up) info.push(`uploaded ${day(v.up)}`);
+      if (v.by) info.push(`credit: ${v.by}`);
+      if (v.as) info.push(`also as ${v.as.join(', ')}`);
+      if (v.n) info.push(`${v.n} frames`);
+      if (info.length) li.append(el('p', 'info', info.join(' · ')));
+      ul.append(li);
+    }
+    if (vs.length) parts.push(ul);
+    parts.push(el('p', 'note', 'From the emote history DGG DVR keeps (every emotes.css since Oct 2020). Before Aug 2021 it has few snapshots, so early dates are rough. Credits are what destiny.gg’s credit field says. Old animations here are the picture’s own frames; the motion destiny.gg adds in CSS shows only on the current version.'));
+    dbody.replaceChildren(...parts);
+  }
+  const close = () => dlg.close();
+  dlg.addEventListener('close', () => { current = ''; dbody.replaceChildren(); const u = new URL(location.href); u.hash = ''; history.replaceState(null, '', u); });
+  dlg.addEventListener('click', (e) => { if (e.target === dlg) close(); });
+  $('close').addEventListener('click', close);
+  $('copy').addEventListener('click', async () => {
+    try { await navigator.clipboard.writeText(current); $('copy').textContent = 'Copied'; } catch (e) {}
+  });
+
+  list.addEventListener('click', (e) => {
     const b = e.target.closest('button');
     if (!b) return;
-    const n = b.querySelector('[data-e]').dataset.e;
-    const name = b.querySelector('.name');
-    try { await navigator.clipboard.writeText(n); } catch (err) { return; }
-    b.classList.add('copied');
-    name.textContent = 'copied';
-    clearTimeout(b._t);
-    b._t = setTimeout(() => { name.textContent = n; b.classList.remove('copied'); }, 900);
+    if (b.dataset.gone) open(b.dataset.gone, true);
+    else open(b.querySelector('[data-e]').dataset.e, false);
   });
+
+  const fromHash = decodeURIComponent(location.hash.slice(1));
+  if (fromHash) {
+    const live = items.some((li) => li.querySelector(`[data-e="${CSS.escape(fromHash)}"]`));
+    if (live) open(fromHash, false);
+    else loadData().then((d) => { if (d.emotes[fromHash]) open(fromHash, true); }, () => {});
+  }
 })();
 </script>
 </body>

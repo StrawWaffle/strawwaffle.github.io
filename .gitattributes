@@ -1,2 +1,5 @@
 emotes/build.py export-ignore
 emotes/template.html export-ignore
+emotes/analysis export-ignore
+emotes/stats/build.py export-ignore
+emotes/stats/template.html export-ignore

@@ -1,0 +1,12 @@
+"""Which words may appear on the page: no usernames, no slurs."""
+import re
+from wordfreq import zipf_frequency as Z
+WL=set("weeb weebs nooo ngl doggo dinos uwu desu ayo sussy kawaii commie booba fren ily mald chatters gulag kamala doge rizz moobies chillin kimchi gnomes starcraft dune skitso schizophrenic psychosis chud gooner trashcan unfunny tomfoolery seethe honk bruv snek checkmate shrooms katana mogged ayy giga redacted unhinged gnome deja supa aintnoway frfr tendies erm mmr unironically emotes pisser katana xqcl furries baka whoah doot disrespecting  clout centrist moot mossad sry omw inshallah slurp ascii bitly cuck".split())
+DROP=set("mitch jesse billy joek katee merl taybor borelli bonelli bonnell moober mout csam israeli rele fent aids bing indigo darius fritz devin mori shi cba lev rna muse domey elundis wegan wains nathantiny pleiadesm lookner strim agane sabe domie fritz mason saki murph ang ho ta la ba se na du ed steben mels emote higa penetrates micro ke wh sh rk pe ng ly om oem mis vernanda grump rising joins fade buddy ms mckenna retry gato yodie faded pissco bonger bongers dest forsen fors donger heimer hasans jaydr eediot tranny britney anna lindsay jill pal com xi's cheekz melina evie briana lisan gaib noor pisco nami grats nathans dono ltg hojack yjk jah husky hermit carrot ty ang devil stardog sneako gsl piker serral shroom rtba jlp luh yer ya xd id re al lb ap sc il ur".split())-{'ty','ya'}
+BAD=re.compile(r"libtard|nigg|n(ig|eg)ga|fag|tard|trann|kike|jewst|jewlu|^zog|spic$|spics|chink|gook|coon$|^rap(e|ist|ing)|cunt|whore|slut|loli|^kys|suicid|^blacks$|^jew$|^whites$|sieg|heil|hitler|nazi|pedo|paedo|autis|subhuman|penis|anal$|^tits?$|cock|gock|pussy|^cum|jork|futa|femboy|dick|porn|nude|naked|boob|molest|incest|groom|dyke|paki$|cripple|dindu|nuffin|gypsy|nword|jerk|orgasm|edging|milf|thigh|nsfw|^kill|hang$|gawd|stab|goon|semen")
+GROUPS=set('jews jewish black blacks white whites muslim muslims islam arab arabs indian indians asian asians african africans chinese russian russians gay gays lesbian trans transgender mexican mexicans women men woman bitch bitches christian christians zionist zionists israelis palestinians ukrainian australian disabled disability american americans'.split())-{'men','woman','women','american','americans'}
+def ok(w,nicks,t=3.0):
+    if w in WL: return True
+    if len(w)<2 or w in DROP or w in GROUPS or BAD.search(w): return False
+    if w in nicks and Z(w,'en')<t: return False
+    return not re.match(r"^(.)\1+$",w) and not re.search(r"(.)\1\1",w)

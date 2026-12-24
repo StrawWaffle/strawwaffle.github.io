@@ -24,10 +24,11 @@
     --teal: #3fb8b0;
     --coral: #ff8a6e;
     --lavender: #b9a2f0;
+    --s1: #c8890f;
     --type: 'Special Elite', 'Special Elite fallback', 'Courier New', monospace;
     color-scheme: dark;
   }
-  :root.lit { --page: #4a4253; --paper: #5c5266; --soft: #ddd4c4; --faint: #bcb09e; --rule: #ffffff38; --teal: #7fe0d8; --mustard: #ffd77a; --coral: #ffb09c; --lavender: #d6c8ff; }
+  :root.lit { --page: #4a4253; --paper: #5c5266; --soft: #ddd4c4; --faint: #bcb09e; --rule: #ffffff38; --teal: #7fe0d8; --mustard: #ffd77a; --coral: #ffb09c; --lavender: #d6c8ff; --s1: #ffd77a; }
   * { box-sizing: border-box; }
   html { background: var(--page); }
   body { margin: 0; min-height: 100vh; background: var(--page); color: var(--text); font: 15px/1.5 system-ui, -apple-system, sans-serif; }
@@ -89,6 +90,7 @@
   .vers .theme { font: 14px var(--type); }
   .t1 { color: var(--text); } .t2 { color: var(--coral); } .t3 { color: var(--mustard); } .t4 { color: var(--lavender); }
   .vers .when, .vers .info { font-size: 12px; color: var(--soft); margin: 0; }
+  .use { margin-top: 18px; } .use h3 { font: 18px var(--type); margin: 0 0 8px; } .use p { margin: 0 0 12px; color: var(--soft); font-size: 14px; }
   .note { font-size: 12px; color: var(--faint); margin: 14px 0 0; }
 
   .none { color: var(--soft); margin: 24px 0; }
@@ -99,7 +101,7 @@
 <body>
 <main class="wrap">
   <h1>Emotes</h1>
-  <p class="meta">All 349 destiny.gg emotes (list from 23 Dec 2026), drawn by destiny.gg's own emote stylesheet, so holiday versions show in season. Click one to see every version it has had since 2020, or switch to "Every version" to scan all of them at once; hover to play it again.</p>
+  <p class="meta">All 350 destiny.gg emotes (list from 24 Dec 2026), drawn by destiny.gg's own emote stylesheet, so holiday versions show in season. Click one to see every version it has had since 2020, or switch to "Every version" to scan all of them at once; hover to play it again. There's also <a href="/emotes/stats/">what chat does with them</a>.</p>
   <div class="bar">
     <input id="q" type="search" placeholder="Search emotes" aria-label="Search emotes" autocomplete="off" spellcheck="false">
     <span class="count" id="count" aria-live="polite"></span>
@@ -241,6 +243,7 @@
 <li><button type="button" data-n="foryou"><span class="text"><span class="emote" data-e="ForYou"></span></span><span class="name">ForYou</span></button></li>
 <li><button type="button" data-n="fourhead"><span class="text"><span class="emote" data-e="FourHead"></span></span><span class="name">FourHead</span></button></li>
 <li><button type="button" data-n="frankerz"><span class="text"><span class="emote" data-e="FrankerZ"></span></span><span class="name">FrankerZ</span></button></li>
+<li><button type="button" data-n="fuckmychunguslife"><span class="text"><span class="emote" data-e="FuckMyChungusLife"></span></span><span class="name">FuckMyChungusLife</span></button></li>
 <li><button type="button" data-n="gachigasm"><span class="text"><span class="emote" data-e="gachiGASM"></span></span><span class="name">gachiGASM</span></button></li>
 <li><button type="button" data-n="gaengstalked-in-your-attic-ohio-state-student-makes-thousands-a-month-as-a-gaming-streamer"><span class="text"><span class="emote" data-e="GAENGSTALKED-IN-YOUR-ATTIC-OHIO-STATE-STUDENT-MAKES-THOUSANDS-A-MONTH-AS-A-GAMING-STREAMER"></span></span><span class="name">GAENGSTALKED-IN-YOUR-ATTIC-OHIO-STATE-STUDENT-MAKES-THOUSANDS-A-MONTH-AS-A-GAMING-STREAMER</span></button></li>
 <li><button type="button" data-n="gagaga"><span class="text"><span class="emote" data-e="GAGAGA"></span></span><span class="name">GAGAGA</span></button></li>
@@ -673,8 +676,27 @@
       ul.append(li);
     }
     if (vs.length) parts.push(ul);
+    const use = el('div', 'use'); parts.push(use);
     parts.push(el('p', 'note', 'From the emote history DGG DVR keeps (every emotes.css since Oct 2020). Before Aug 2021 it has few snapshots, so early dates are rough. Credits are what destiny.gg’s credit field says. Old animations here are the picture’s own frames; the motion destiny.gg adds in CSS shows only on the current version.'));
     dbody.replaceChildren(...parts);
+    addUse(use, n);
+  }
+
+  // How chat uses it, from the stats page's numbers. Nothing is fetched before a dialog opens.
+  let statsUp = null;
+  const loadStats = () => statsUp || (statsUp = new Promise((ok, no) => {
+    const l = el('link'); l.rel = 'stylesheet'; l.href = '/emotes/stats/card.css'; document.head.append(l);
+    const s = el('script'); s.src = '/emotes/stats/card.js'; s.onload = ok; s.onerror = () => { statsUp = null; no(new Error('card.js')); }; document.head.append(s);
+  }).then(() => EmoteStats.load().catch((e) => { statsUp = null; throw e; })));
+  async function addUse(box, n) {
+    try {
+      const d = await loadStats();
+      if (current !== n) return;
+      const name = d.emotes[n] ? n : Object.keys(d.emotes).find((k) => k.toLowerCase() === n.toLowerCase());
+      if (!name) return;
+      box.append(el('h3', null, 'In chat'), EmoteStats.card(d, name));
+      const p = el('p'), a = el('a', null, 'More on the stats page'); a.href = '/emotes/stats/#e=' + encodeURIComponent(name); p.append(a); box.append(p);
+    } catch (e) { /* the versions stand on their own */ }
   }
   const close = () => dlg.close();
   dlg.addEventListener('close', () => { current = ''; dbody.replaceChildren(); const u = new URL(location.href); u.hash = ''; history.replaceState(null, '', u); });

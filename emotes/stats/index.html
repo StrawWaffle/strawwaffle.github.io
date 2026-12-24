@@ -23,9 +23,12 @@ a { color: var(--text); } a:hover { color: var(--mustard); }
 :focus-visible { outline: 2px dashed var(--mustard); outline-offset: 2px; }
 .wrap { max-width: 1000px; margin: 0 auto; padding: 32px 16px 48px; }
 h1 { font: 32px/1.2 var(--type); margin: 0 0 10px; }
-h2 { font: 23px/1.3 var(--type); margin: 0 0 8px; max-width: 34em; text-wrap: balance; }
+h3 { font: 22px/1.3 var(--type); margin: 0 0 8px; max-width: 34em; text-wrap: balance; }
+h2 { font: 27px/1.3 var(--type); margin: 0 0 8px; } .part { margin: 72px 0 0; padding: 18px 0 0; border-top: 1px dashed var(--rule); } .part + section { margin-top: 26px; } #how .part { margin: 72px 0 14px; }
+.toc { display: flex; flex-wrap: wrap; gap: 6px 20px; margin: 18px 0 0; } .toc a { padding: 3px 0; }
+.fold { color: inherit; font-size: inherit; } .fold > summary { width: auto; } .fold h3 { display: inline; }
 p { max-width: 42em; margin: 0 0 14px; }
-section { margin: 56px 0 0; }
+section { margin: 52px 0 0; } .toc + section { margin-top: 34px; }
 .sub { color: var(--soft); font-size: 14px; margin: 0 0 6px; }
 .chart { position: relative; margin: 8px 0 6px; }
 .chart svg { display: block; width: 100%; overflow: visible; }
@@ -61,10 +64,12 @@ input:focus, textarea:focus { border-color: var(--mustard); outline: none; }
 label { font-size: 14px; color: var(--soft); display: block; margin: 0 0 4px; }
 .out { display: flex; flex-wrap: wrap; gap: 8px 20px; min-height: 58px; margin: 12px 0; align-items: center; }
 .out .em { font-size: 15px; }
-#found { display: grid; grid-template-columns: repeat(auto-fill, minmax(165px, 1fr)); gap: 6px 14px; margin: 14px 0 0; min-height: 330px; align-content: start; }
+#found { display: grid; grid-template-columns: repeat(auto-fill, minmax(165px, 1fr)); gap: 6px 14px; margin: 14px 0 0; min-height: 114px; align-content: start; }
+@media (max-width: 631px) { #found { min-height: 194px; } #found.few .em:nth-child(n+11) { display: none; } }
 #found .em { min-height: 34px; min-width: 0; } #found .em span:last-child { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .crow { display: flex; gap: 8px; max-width: 420px; } .crow input { min-width: 0; }
-.crow button { font: 15px var(--type); color: var(--text); background: var(--paper); border: 2px solid var(--rule); padding: 0 16px; cursor: pointer; } .crow button:hover { border-color: var(--mustard); }
+.clink { margin: 6px 0 0; } .clink .sub { margin-left: 8px; } .clink button { min-height: 34px; }
+.crow button, .clink button { font: 15px var(--type); color: var(--text); background: var(--paper); border: 2px solid var(--rule); padding: 0 16px; cursor: pointer; } .crow button:hover, .clink button:hover { border-color: var(--mustard); }
 #compare .sub { max-width: none; }
 #cmsg { min-height: 22px; margin: 6px 0; }
 #cpick { display: flex; flex-wrap: wrap; gap: 6px 22px; min-height: 30px; margin: 0 0 10px; }
@@ -73,7 +78,7 @@ label { font-size: 14px; color: var(--soft); display: block; margin: 0 0 4px; }
 dialog { width: min(760px, calc(100vw - 24px)); max-height: calc(100vh - 40px); padding: 0; border: 0; border-top: 3px solid var(--mustard); background: var(--paper); color: var(--text); }
 dialog::backdrop { background: #000a; }
 .dh { position: sticky; top: 0; z-index: 1; display: flex; gap: 12px; align-items: center; padding: 12px 16px; background: var(--paper); border-bottom: 1px dashed var(--rule); }
-.dh h2 { margin: 0; flex: 1; min-width: 0; overflow-wrap: anywhere; }
+.dh h2 { font-size: 23px; margin: 0; flex: 1; min-width: 0; overflow-wrap: anywhere; }
 .dh button { font: 14px var(--type); color: var(--text); background: var(--page); border: 1px solid var(--rule); padding: 6px 11px; cursor: pointer; }
 #db { padding: 14px 16px 18px; }
 .lim li { margin: 0 0 8px; max-width: 42em; }
@@ -104,29 +109,45 @@ button.es-n:hover { color: var(--mustard); }
 <main class="wrap">
 <h1>What chat does with its emotes</h1>
 <p>I counted every emote in destiny.gg chat from 2014 to December 2026. That's 311 million messages with 259 million emotes in them, 464 different ones. Then I looked at which words they're typed with and what was being said on stream just before.</p>
-<p>Looking for one emote? <a href="#look">Skip to the lookup</a>, or <a href="#compare">compare a few</a>. The pictures themselves are on <a href="/emotes/">the emote list</a>.</p>
+<nav class="toc" aria-label="On this page"><a href="#look">Look one up</a><a href="#compare">Compare</a><a href="#time">Over time</a><a href="#mean">What they mean</a><a href="#who">Who types them</a><a href="#when">When they come out</a><a href="#how">How this was counted</a></nav>
 
-<section><h2>Three in four messages now carry an emote</h2>
+<section id="look"><h3>Look up an emote</h3>
+<label for="q">Name</label><input id="q" type="search" autocomplete="off" spellcheck="false" placeholder="Search 464 emotes">
+<div id="found"></div></section>
+
+<section id="compare"><h3>Compare emotes</h3>
+<p>Put up to four on one chart. If one is far bigger than the rest, switch to "times its own average" and each gets measured against itself. It starts on PEPE and YEE. The tall spikes in September 2020 and December 2025 are both from a YEE vs PEPE Olympics.</p>
+<form id="cform"><label for="cq">Add an emote</label><div class="crow"><input id="cq" list="cl" autocomplete="off" spellcheck="false" placeholder="monkaS"><button>Add</button></div><datalist id="cl"></datalist></form>
+<p class="sub" id="cmsg" role="status"></p>
+<div id="cpick"></div>
+<p class="sub">Out of all <span class="unit" role="group" aria-label="Out of all"><button type="button" data-u="e" aria-pressed="true">emotes</button><button type="button" data-u="m" aria-pressed="false">messages</button><button type="button" data-u="p" aria-pressed="false">people</button></span> shown as <span class="unit" id="cavg" role="group" aria-label="Shown as"><button type="button" data-a="0" aria-pressed="true">the count</button><button type="button" data-a="1" aria-pressed="false">times its own average</button></span></p>
+<p class="sub"><span data-cap>Uses per 1,000 emotes typed</span>, by month</p>
+<div class="chart" id="cmp" style="min-height:320px"></div>
+<p class="clink"><button type="button" id="clink">Copy a link to this chart</button> <span class="sub" id="clmsg" role="status"></span></p></section>
+
+<h2 class="part" id="time">Over time</h2>
+
+<section><h3>Three in four messages now carry an emote</h3>
 <p>In early 2014 it was three in ten. Messages with no words at all, only emotes, went from one in seven to two in five.</p>
 <p class="sub">Share of messages, by month</p><div class="chart" id="share" style="min-height:300px"></div>
 <p style="margin-top:18px">Chat typed 49 emotes per 100 messages in 2014 and 91 this year. Count an emote per message and nearly everything looks like it's growing. So the charts below count uses per 1,000 emotes typed. Some have a switch to count per message instead, or by how many people typed it.</p></section>
 
-<section><h2>Chat has changed how it laughs</h2>
+<section><h3>Chat has changed how it laughs</h3>
 <p>LUL had the job for five years. In 2019 it lost ground to PepeLaugh and LULW, and in 2020 OMEGALUL passed them all. It has been first in every quarter since. The words around LULW and OMEGALUL are nearly the same, so this looks like the same laugh with a new face. The four together were 23% of all emotes in 2020 and are 13% this year.</p>
 <p class="sub">Out of all <span class="unit" role="group" aria-label="Out of all"><button type="button" data-u="e" aria-pressed="true">emotes</button><button type="button" data-u="m" aria-pressed="false">messages</button><button type="button" data-u="p" aria-pressed="false">people</button></span></p>
 <p class="sub"><span data-cap>Uses per 1,000 emotes typed</span>, by quarter</p><div class="chart" id="laugh" style="min-height:340px"></div></section>
 
-<section><h2>OverRustle ruled 2014. This year it's 208th</h2>
+<section><h3>OverRustle ruled 2014. This year it's 208th</h3>
 <p>These are the ten most typed emotes of each year. Point at one, or tab to it, to follow it.</p>
 <div class="scroll" tabindex="0" role="region" aria-label="Top ten by year"><div class="chart bump" id="bump" style="height:500px"></div></div><div id="bumpt"></div>
 <p style="margin-top:18px">The top ten also matter less. In 2014 they were two thirds of all emotes typed. In 2026 they're about a quarter, because chat now keeps 344 emotes in regular use instead of 49. Regular means at least one in every 20,000 emotes typed.</p>
 <p class="sub">Top ten's share of all emotes typed, by year</p><div class="chart" id="top10" style="min-height:200px"></div></section>
 
-<section><h2>People use six times as many different emotes</h2>
+<section><h3>People use six times as many different emotes</h3>
 <p>Someone who used emotes at all in 2014 typed 9 different ones in a month. This year it's 52. Part of that is people typing more, 538 emotes a month each instead of 142. But the variety grew faster than the typing did.</p>
 <p class="sub">Different emotes per person, by month</p><div class="chart" id="variety" style="min-height:240px"></div></section>
 
-<section><h2>New emotes fade slowly, and one in four grows</h2>
+<section><h3>New emotes fade slowly, and one in four grows</h3>
 <p>I followed 164 emotes added since late 2020. A year in, the typical one is typed about 70% as much as in its first three months. After three years it's about 40%. The spread is wide, so the band matters more than the line.</p>
 <p>Switch it to people and the fade is gone. A year in, as many people type the typical emote as when it was new. They haven't dropped it, they just type it less, because each person now spreads out over more emotes.</p>
 <p class="sub">Use compared with the first three months (1 = the same). Line is the middle emote, band is the middle half</p>
@@ -134,81 +155,70 @@ button.es-n:hover { color: var(--mustard); }
 <p class="sub"><span data-cap>Uses per 1,000 emotes typed</span></p><div class="chart" id="life" style="min-height:300px"></div>
 <p class="sub" id="lifen"></p></section>
 
-<section><h2>Emotes sorted by the company they keep</h2>
+<h2 class="part" id="mean">What they mean</h2>
+
+<section><h3>Emotes sorted by the company they keep</h3>
 <p>Emotes sit close together here when people type them with the same words. Nobody told the computer what any of them look like. It still put the laughs together, the sad ones together, and the music ones together.</p>
-<p class="sub">Point at an emote to see its six nearest. Click for its numbers. Only "near" and "far" mean something, not up, down, left or right.</p>
+<p class="sub">Point at an emote to see its six nearest. Click one for its numbers, and for the emotes that share its people, its messages and its moments. Only "near" and "far" mean something, not up, down, left or right.</p>
 <div class="scroll" tabindex="0" role="region" aria-label="Map of emotes by meaning"><div class="chart" id="map"></div></div>
 <p class="sub">Flattening this many words onto a page loses a lot. A bit over half of an emote's six closest end up among the dozen around it here, so trust the six that light up over the distance.</p></section>
 
-<section><h2>Birthdays are the happiest thing in chat, and PAINSTINY goes with the worst</h2>
+<section><h3>Birthdays are the happiest thing in chat, and PAINSTINY goes with the worst</h3>
 <p>A sentiment model read up to 150 messages per emote per year, with the emotes taken out, and scored the words from −1 to +1. Chat is a bit negative on average. An emote on the left goes with complaints, one on the right with thanks and compliments.</p>
 <div class="chart" id="bees" style="min-height:420px"></div>
 <p class="sub">The model was trained on tweets and takes sarcasm at face value. This is the mood of the words, not what the person felt. Most scores are good to within ±0.05.</p>
 <p style="margin-top:22px">Messages without an emote are more negative than messages with one. Since 2020 the gap has been about twice as wide as before.</p>
 <p class="sub">Mood of the words by quarter, bands are 95% intervals</p><div class="chart" id="mood" style="min-height:280px"></div></section>
 
-<section><h2>You can see chat react, 10 to 20 seconds later</h2>
+<section><h3>You can see chat react, 10 to 20 seconds later</h3>
 <p>For 813 streams since 2022 there's a transcript lined up with chat. Some spoken words raise some emotes, and the link is strongest 10 to 20 seconds after the words. That includes the stream delay.</p>
 <p class="sub">How strongly spoken words and emotes go together, by how much later the emote came. Unrelated moments sit near 8.7</p><div class="chart" id="lag" style="min-height:220px"></div>
 <p style="margin-top:22px">So each emote has two sets of words, the ones typed with it and the ones that set it off. Each word here had to hold up across many months of chat or at least 20 streams, so one viral moment doesn't count.</p>
 <div class="scroll" tabindex="0" role="region" aria-label="Typed and spoken words"><div id="trig" class="words"></div></div></section>
 
-<section><h2>What's on decides what's typed</h2>
+<section><h3>Some emotes changed their minds</h3>
+<p>These words stood out next to each emote in each period. YEE was a dinosaur that never lies. Now it's a team that wins and loses. PEPE went from smug to "just asking questions". DuckerZ has always been an insult, but the insults got younger.</p>
+<div class="scroll" tabindex="0" role="region" aria-label="Words by period"><div id="eras" class="words"></div></div></section>
+
+<section id="try"><h3>Can you tell the emote from the words?</h3>
+<p>Sometimes. I hid the emote from 41,653 messages from 2026 and had a model that learned on 2023 to 2025 pick it from 324. It got 9% right on the first guess. Luck gets 0.3%. Yoda1, FeelsBirthdayMan and Sippy are easy. GIGACHAD is nearly hopeless, because it goes with everything.</p>
+<p>Here's a smaller one that only knows single words. It gets one in its first five 15% of the time, where luck gets 2%. It runs in your browser and sends nothing anywhere.</p>
+<label for="say">Type a message without its emote</label><input id="say" autocomplete="off" maxlength="200" placeholder="wtf is that noise">
+<div class="out" id="guess" aria-live="polite"></div></section>
+
+<h2 class="part" id="who">Who types them</h2>
+
+<section><h3>Everyone types OMEGALUL. A few people keep KYEK going</h3>
+<p>In a typical month this year 69% of the people using emotes typed OMEGALUL, about 80 times each. KYEK gets there another way, with 6% of people typing it 31 times each. Most emotes sit on the slope between, where more people also means more times each. High on the left is a small group's favorite. Low is an emote people save for the right moment.</p>
+<p class="sub">Average month of 2026. Both scales go up in equal multiples. Where pictures would overlap, only the more used one shows</p><div class="chart" id="reach"></div></section>
+
+<section><h3>Most people pick YEE or PEPE and stay there</h3>
+<p>4,524 people typed the two at least 30 times between them since 2024. 57% of them almost never type YEE. A small camp, 253 people, types almost nothing else. The other 37% are spread thin across everything in between.</p>
+<p class="sub">People, by how much of their YEE and PEPE use is YEE</p><div class="chart" id="camps" style="min-height:280px"></div></section>
+
+<h2 class="part" id="when">When they come out</h2>
+
+<section><h3>What's on decides what's typed</h3>
 <p>These are the emotes each kind of segment brings out, using the labels from the Last Week on Destiny breakdowns. 2× means the emote took twice its usual share of chat's emotes in that same stream. Most of the effects are small. Gaming is the exception.</p>
 <div class="scroll" tabindex="0" role="region" aria-label="Emotes by kind of segment"><div id="kinds"></div></div></section>
 
-<section><h2>On air chat mocks, off air it dances</h2>
+<section><h3>On air chat mocks, off air it dances</h3>
 <p>Since 2023 I can tell when Destiny was live, 6,608 hours of it. While the stream is on, chat reaches for emotes that make fun of someone, like OneGuy and pepeSmug. When it's off, it's music and films. Off air includes other people's streams and whatever chat is watching together.</p>
 <p class="sub">How much bigger an emote's share is on air or off, compared within the same month</p><div class="chart" id="air" style="min-height:624px"></div>
 <p style="margin-top:22px">The day has a shape too. Before noon in New York the stream is almost never on, and the cozy and dancing emotes come out. OneGuy peaks with the stream in the afternoon. DinkDonk goes off around the time it starts.</p>
 <p class="sub">Share by time of day, New York time, compared with the rest of the day</p>
 <div class="scroll" tabindex="0" role="region" aria-label="Emotes by time of day"><div id="hours"></div></div></section>
 
-<section><h2>JOEVER had its night in November 2024</h2>
+<section><h3>JOEVER had its night in November 2024</h3>
 <p>These are the emotes that jumped on some big days, compared with the same hours in the two weeks before and after. Films are compared with other off-air hours, and debates with the rest of the same stream. Only jumps well outside the usual daily swings are here. I also tried 6 January 2021 and the day Biden dropped out, and nothing cleared that bar.</p>
 <div class="scroll" tabindex="0" role="region" aria-label="Emotes by occasion"><div id="occ"></div></div></section>
 
-<section><h2>Same meaning doesn't mean same people</h2>
-<p>There are four ways for two emotes to belong together, and they mostly disagree. AngelThump and BLESSTINY go with the same words. The people who type AngelThump a lot also type REE a lot, and that says more about them than about angels.</p>
-<div class="scroll" tabindex="0" role="region" aria-label="Closest emotes four ways"><div id="rel"></div></div></section>
-
-<section><h2>Most people pick YEE or PEPE and stay there</h2>
-<p>4,524 people typed the two at least 30 times between them since 2024. 57% of them almost never type YEE. A small camp, 253 people, types almost nothing else. The other 37% are spread thin across everything in between.</p>
-<p class="sub">People, by how much of their YEE and PEPE use is YEE</p><div class="chart" id="camps" style="min-height:280px"></div></section>
-
-<section><h2>Everyone types OMEGALUL. A few people keep KYEK going</h2>
-<p>In a typical month this year 69% of the people using emotes typed OMEGALUL, about 80 times each. KYEK gets there another way, with 6% of people typing it 31 times each. Most emotes sit on the slope between, where more people also means more times each. High on the left is a small group's favorite. Low is an emote people save for the right moment.</p>
-<p class="sub">Average month of 2026. Both scales go up in equal multiples. Where pictures would overlap, only the more used one shows</p><div class="chart" id="reach"></div></section>
-
-<section><h2>Some emotes changed their minds</h2>
-<p>These words stood out next to each emote in each period. YEE was a dinosaur that never lies. Now it's a team that wins and loses. PEPE went from smug to "just asking questions". DuckerZ has always been an insult, but the insults got younger.</p>
-<div class="scroll" tabindex="0" role="region" aria-label="Words by period"><div id="eras" class="words"></div></div></section>
-
-<section><h2>Big combos are often planned</h2>
+<section><details class="fold" id="cfold"><summary><h3>Big combos are often planned</h3></summary>
 <p>Someone types "LOAD", people get the emote ready, and they all send it at once. In the minute and a half before the Abathur wave of December 2018, 488 of 1,852 messages were a load call or a countdown. Most of the big ones since then look the same. The 2014 and 2015 ones don't, those just happened.</p>
 <p class="sub">Longest unbroken run of one emote, best of each occasion</p><div class="chart" id="combos" style="min-height:400px"></div>
-<p class="sub">Logs before 2021 only keep whole seconds, so the order inside a second isn't certain and those runs may be a little off.</p></section>
+<p class="sub">Logs before 2021 only keep whole seconds, so the order inside a second isn't certain and those runs may be a little off.</p></details></section>
 
-<section id="try"><h2>Can you tell the emote from the words?</h2>
-<p>Sometimes. I hid the emote from 41,653 messages from 2026 and had a model that learned on 2023 to 2025 pick it from 324. It got 9% right on the first guess. Luck gets 0.3%. Yoda1, FeelsBirthdayMan and Sippy are easy. GIGACHAD is nearly hopeless, because it goes with everything.</p>
-<p>Here's a smaller one that only knows single words. It gets one in its first five 15% of the time, where luck gets 2%. It runs in your browser and sends nothing anywhere.</p>
-<label for="say">Type a message without its emote</label><input id="say" autocomplete="off" maxlength="200" placeholder="wtf is that noise">
-<div class="out" id="guess" aria-live="polite"></div></section>
-
-<section id="look"><h2>Look up an emote</h2>
-<label for="q">Name</label><input id="q" type="search" autocomplete="off" spellcheck="false" placeholder="Search 464 emotes">
-<div id="found"></div></section>
-
-<section id="compare"><h2>Compare emotes</h2>
-<p>Put up to four on one chart. If one is far bigger than the rest, switch to "times its own average" and each gets measured against itself. It starts on PEPE and YEE. The tall spikes in September 2020 and December 2025 are both from a YEE vs PEPE Olympics.</p>
-<form id="cform"><label for="cq">Add an emote</label><div class="crow"><input id="cq" list="cl" autocomplete="off" spellcheck="false" placeholder="monkaS"><button>Add</button></div><datalist id="cl"></datalist></form>
-<p class="sub" id="cmsg" role="status"></p>
-<div id="cpick"></div>
-<p class="sub">Out of all <span class="unit" role="group" aria-label="Out of all"><button type="button" data-u="e" aria-pressed="true">emotes</button><button type="button" data-u="m" aria-pressed="false">messages</button><button type="button" data-u="p" aria-pressed="false">people</button></span> shown as <span class="unit" id="cavg" role="group" aria-label="Shown as"><button type="button" data-a="0" aria-pressed="true">the count</button><button type="button" data-a="1" aria-pressed="false">times its own average</button></span></p>
-<p class="sub"><span data-cap>Uses per 1,000 emotes typed</span>, by month</p>
-<div class="chart" id="cmp" style="min-height:320px"></div></section>
-
-<section><h2>How this was counted</h2>
+<section id="how"><h2 class="part">How this was counted</h2>
 <ul class="lim">
 <li>A word counts as an emote only while that exact spelling was a live emote. The dates come from destiny.gg's public code up to October 2018 and from saved copies of its emote list since October 2020. For the two years between, I went by when chat started typing it, so those start dates are good to about a month.</li>
 <li>Every copy in a message counts. Five in a row is five uses. Bots and system messages are left out.</li>

@@ -70,10 +70,11 @@
     }; redraws.push(draw); draw(); table(box, ['Share YEE', 'People'], v.map((n, i) => [`${i * 5} to ${i * 5 + 5}%`, n]));
   })();
 
-  // The rest needs the pictures and the per-emote file. Fetched when the first of them is near the screen.
-  let D = null, dlg = $('dlg');
+  // The rest needs the pictures and the per-emote file.
+  // home is the address to go back to when a dialog closes: the comparison on screen, once someone has changed it.
+  let D = null, home = '', dlg = $('dlg');
   const go = (n) => { $('dn').textContent = n; $('dp').replaceChildren(pic(D, n, 32)); $('db').replaceChildren(ES.card(D, n, go)); if (!dlg.open) dlg.showModal(); dlg.scrollTop = 0; hideTip(); history.replaceState(null, '', '#e=' + encodeURIComponent(n)); };
-  $('dx').addEventListener('click', () => dlg.close()); dlg.addEventListener('click', (e) => { if (e.target === dlg) dlg.close(); }); dlg.addEventListener('close', () => history.replaceState(null, '', location.pathname));
+  $('dx').addEventListener('click', () => dlg.close()); dlg.addEventListener('click', (e) => { if (e.target === dlg) dlg.close(); }); dlg.addEventListener('close', () => history.replaceState(null, '', location.pathname + home));
   const em = (n, size = 24) => { const b = el('button', 'em'); b.type = 'button'; b.title = n; b.append(pic(D, n, size), el('span', null, short(n))); b.addEventListener('click', () => go(n)); return b; };
   const grid = (id, heads, rows, cls) => { const t = el('table', cls), h = el('tr'); heads.forEach((x) => { const c = el('th', null, x); c.scope = 'col'; h.append(c); }); const a = el('thead'); a.append(h); const b = el('tbody'); rows.forEach((r) => { const tr = el('tr'); r.forEach((c, i) => { const q = el(i ? 'td' : 'th'); if (!i) q.scope = 'row'; q.append(...[].concat(c)); tr.append(q); }); b.append(tr); }); t.append(a, b); $(id).replaceChildren(t); return t; };
 
@@ -147,27 +148,37 @@
     }; redraws.push(draw); draw(); const by = all.slice().sort((a, b) => D.emotes[a].m[0] - D.emotes[b].m[0]); table(box, ['Emote', 'Mood', '±'], by.map((n) => [n, D.emotes[n].m[0].toFixed(2), D.emotes[n].m[1].toFixed(2)]), `Show all ${by.length}`);
   }
 
-  function rest() {
+  function words() {
     const w = (a, k) => (a || []).slice(0, k).map((x) => x[0]).join(', ');
     grid('trig', ['', 'Typed with it', 'Said on stream just before'], ['BINGQILIN', 'CINEMA', 'NoTears', 'MALARKEY', 'monkaS', 'Klappa', 'WICKED', 'BLICKY', 'JAMSTINY', 'PAINSTINY', 'SOY', 'OverRustle', 'dggL', 'DuckerZ'].map((n) => [em(n, 28), w(D.emotes[n].t, 7), w(D.emotes[n].sp, 6)]));
+    grid('eras', ['', '2014 to 2017', '2018 to 2020', '2021 to 2023', '2024 to 2026'], Object.entries(S.eras).map(([n, r]) => [em(n, 28), ...r.map((x) => x && x.length ? x.join(', ') : 'too few')]));
+  }
+
+  function when() {
     const heat = (id, K, sub, say) => { const t = grid(id, ['', ...K.k], K.e.map((n, i) => [em(n), ...K.v[i].map((v) => v >= 1.15 || v <= .7 ? v.toFixed(1) + '×' : '')]), 'heat');
     [...t.tHead.rows[0].cells].slice(1).forEach((c, i) => c.append(el('small', null, sub(i))));
     [...t.tBodies[0].rows].forEach((r, i) => K.v[i].forEach((v, j) => { const c = r.cells[j + 1], s = Math.max(-1, Math.min(1, Math.log2(v) / 1.2)), a = Math.max(0, Math.abs(s) - .12); c.style.background = `color-mix(in oklab, ${s > 0 ? 'var(--s1)' : 'var(--s4)'} ${Math.round(a * 88)}%, var(--mid))`; c.style.color = a > .75 ? '#000' : a > .4 ? '#fff' : ''; c.addEventListener('pointermove', (e) => showTip(e.clientX, e.clientY, `${K.e[i]}, ${K.k[j]}: ${v}× ${say}`)); c.addEventListener('pointerleave', hideTip); })); };
     heat('kinds', S.kinds, (i) => S.kinds.h[i].toLocaleString('en-US') + ' h', 'its share in the same streams');
     const OC = S.occ, hs = [2, 3, 4, 5, 6, 7, 0, 1], ap = (h) => `${h % 12 || 12} ${h < 12 ? 'am' : 'pm'}`;
     heat('hours', { k: hs.map((b) => ap(b * 3)), e: OC.hours.e, v: OC.hours.v.map((r) => hs.map((b) => r[b])) }, (i) => 'to ' + ap((hs[i] * 3 + 3) % 24), 'its share of the rest of the day');
-    air(OC); occasions(OC);
-    const p3 = (a) => (a || []).slice(0, 3).map((n) => em(n)).flatMap((x) => [x, el('br')]);
-    grid('rel', ['', 'Same words', 'Same message', 'Same people', 'Same moments'], ['OMEGALUL', 'AngelThump', 'monkaS', 'YEE', 'DaFeels', 'DuckerZ', 'CINEMA'].map((n) => { const e = D.emotes[n]; return [em(n, 32), p3(e.nw), p3(e.nm), p3(e.np), p3(e.nt)]; }));
-    grid('eras', ['', '2014 to 2017', '2018 to 2020', '2021 to 2023', '2024 to 2026'], Object.entries(S.eras).map(([n, r]) => [em(n, 28), ...r.map((x) => x && x.length ? x.join(', ') : 'too few')]));
-    const box = $('combos'); { const draw = () => { const W = box.clientWidth, rh = 34, L = 0, max = 220, C = S.combos; box.replaceChildren(); const lab = W < 600 ? 150 : 240; box.style.height = C.length * rh + 'px'; C.forEach(([n, v, d, s], i) => { const b = em(n); b.style.cssText = `position:absolute;left:0;top:${i * rh}px;height:${rh - 4}px;width:${lab}px`; b.append(...(W < 600 ? [] : [el('span', 'sub', `${+d.slice(8)} ${MON[+d.slice(5, 7) - 1]} ${d.slice(0, 4)}`)])); if (W >= 600) b.lastChild.style.margin = '0'; const bar = el('div'); bar.style.cssText = `position:absolute;left:${lab + 8}px;top:${i * rh + 7}px;height:18px;width:${v / max * (W - lab - 60)}px;background:var(--s1);border-radius:0 4px 4px 0`; const t = el('span', null, v); t.style.cssText = `position:absolute;left:${lab + 14 + v / max * (W - lab - 60)}px;top:${i * rh + 4}px;font-size:14px`; bar.addEventListener('pointermove', (e) => showTip(e.clientX, e.clientY, `${n}, ${v} in a row in ${s < 1 ? 'under a second' : s + ' s'}\n${d}`)); bar.addEventListener('pointerleave', hideTip); box.append(b, bar, t); }); }; redraws.push(draw); draw(); table(box, ['Emote', 'In a row', 'Date', 'Seconds'], S.combos); }
-    const byN = Object.keys(D.emotes).sort((a, b) => D.emotes[b].n - D.emotes[a].n), q = $('q'), find = () => { const s = q.value.trim().toLowerCase(), hit = byN.filter((n) => n.toLowerCase().includes(s)); $('found').replaceChildren(...(hit.length ? hit.slice(0, 40).map((n) => em(n, 28)) : [el('p', 'sub', 'Nothing matches.')])); }; q.addEventListener('input', find); find();
   }
 
+  // Folded away, so it has no width until it's opened.
+  function combos() {
+    const box = $('combos'); { const draw = () => { const W = box.clientWidth, rh = 34, max = 220, C = S.combos; if (!W) return; box.replaceChildren(); const lab = W < 600 ? 150 : 240; box.style.height = C.length * rh + 'px'; C.forEach(([n, v, d, s], i) => { const b = em(n); b.style.cssText = `position:absolute;left:0;top:${i * rh}px;height:${rh - 4}px;width:${lab}px`; b.append(...(W < 600 ? [] : [el('span', 'sub', `${+d.slice(8)} ${MON[+d.slice(5, 7) - 1]} ${d.slice(0, 4)}`)])); if (W >= 600) b.lastChild.style.margin = '0'; const bar = el('div'); bar.style.cssText = `position:absolute;left:${lab + 8}px;top:${i * rh + 7}px;height:18px;width:${v / max * (W - lab - 60)}px;background:var(--s1);border-radius:0 4px 4px 0`; const t = el('span', null, v); t.style.cssText = `position:absolute;left:${lab + 14 + v / max * (W - lab - 60)}px;top:${i * rh + 4}px;font-size:14px`; bar.addEventListener('pointermove', (e) => showTip(e.clientX, e.clientY, `${n}, ${v} in a row in ${s < 1 ? 'under a second' : s + ' s'}\n${d}`)); bar.addEventListener('pointerleave', hideTip); box.append(b, bar, t); }); }; redraws.push(draw); draw(); $('cfold').addEventListener('toggle', draw); table(box, ['Emote', 'In a row', 'Date', 'Seconds'], S.combos); }
+  }
+
+  function lookup() {
+    const byN = Object.keys(D.emotes).sort((a, b) => D.emotes[b].n - D.emotes[a].n), q = $('q'), find = () => { const s = q.value.trim().toLowerCase(), hit = byN.filter((n) => n.toLowerCase().includes(s)); $('found').classList.toggle('few', !s); $('found').replaceChildren(...(hit.length ? hit.slice(0, s ? 40 : 15).map((n) => em(n, 28)) : [el('p', 'sub', 'Nothing matches.')])); }; q.addEventListener('input', find); find();
+  }
+
+  let openChart = null;
   // Up to four emotes on one chart. A colour belongs to its emote until that emote is removed.
   function compare() {
     const COL = ['var(--s1)', 'var(--s2)', 'var(--s3)', 'var(--s4)'], slot = ['PEPE', 'YEE', null, null], names = Object.keys(D.emotes), N = D.months[1], r2 = (x) => +x.toPrecision(2);
-    const on = () => slot.filter(Boolean), q = $('cq'), msg = $('cmsg'); let avg = false;
+    const on = () => slot.filter(Boolean), q = $('cq'), msg = $('cmsg'), BY = { m: 'messages', p: 'people' }; let avg = false, mine = false;
+    const link = () => '#c=' + on().join(',') + (BY[ES.unit()] ? '&by=' + BY[ES.unit()] : '') + (avg ? '&avg' : '');
+    const note = () => { $('clmsg').textContent = ''; if (!mine) return; home = link(); if (!dlg.open) history.replaceState(null, '', location.pathname + home); };
     $('cl').append(...names.slice().sort((a, b) => a.localeCompare(b)).map((n) => { const o = el('option'); o.value = n; return o; }));
     const vals = (n) => { const a = D.emotes[n].s[0], s = ES.series(D, D.emotes[n]), v = Array(N).fill(null); s.forEach((x, i) => { v[a + i] = x; }); if (!avg) return v; const m = v.reduce((t, x) => t + (x || 0), 0) / s.length; return v.map((x) => x == null ? null : x / m); };
     const again = lines('cmp', () => {
@@ -175,8 +186,8 @@
       return { h: 320, n: N, min: 0, max: yt.at(-1), yt, yf: (v) => v + (avg ? '×' : ES.unit() === 'p' ? '%' : ''), vf: (v) => r2(v) + (avg ? '× its average' : ES.unit() === 'p' ? '%' : ''), ref: avg ? 1 : null, ticks: yearsBy(12), xl: mname, label: `Monthly use of ${on().join(', ')} since 2014`, series };
     });
     const show = () => {
-      again(); msg.textContent = '';
-      $('cpick').replaceChildren(...slot.flatMap((n, i) => { if (!n) return []; const s = el('span', 'cp'), k = el('i'), x = el('button', null, '×'); k.style.background = COL[i]; s.append(k, em(n)); if (on().length > 1) { x.type = 'button'; x.setAttribute('aria-label', 'Remove ' + n); x.addEventListener('click', () => { slot[i] = null; show(); q.focus({ preventScroll: true }); }); s.append(x); } return [s]; }));
+      again(); note(); msg.textContent = '';
+      $('cpick').replaceChildren(...slot.flatMap((n, i) => { if (!n) return []; const s = el('span', 'cp'), k = el('i'), x = el('button', null, '×'); k.style.background = COL[i]; s.append(k, em(n)); if (on().length > 1) { x.type = 'button'; x.setAttribute('aria-label', 'Remove ' + n); x.addEventListener('click', () => { slot[i] = null; mine = true; show(); q.focus({ preventScroll: true }); }); s.append(x); } return [s]; }));
     };
     const add = () => {
       const t = q.value.trim(), l = t.toLowerCase(); if (!t) return;
@@ -184,11 +195,23 @@
       if (!n) { msg.textContent = `No emote called ${t}.`; return; }
       if (on().includes(n)) { msg.textContent = `${n} is already on the chart.`; return; }
       if (free < 0) { msg.textContent = 'Four is the most that fits. Remove one first.'; return; }
-      slot[free] = n; q.value = ''; show();
+      slot[free] = n; q.value = ''; mine = true; show();
     };
     $('cform').addEventListener('submit', (e) => { e.preventDefault(); add(); });
     q.addEventListener('input', (e) => { msg.textContent = ''; if (!e.inputType || e.inputType === 'insertReplacementText') add(); });
-    $('cavg').addEventListener('click', (e) => { const b = e.target.closest('button'); if (!b) return; avg = b.dataset.a === '1'; [...$('cavg').children].forEach((x) => x.setAttribute('aria-pressed', x === b)); again(); });
+    $('cavg').addEventListener('click', (e) => { const b = e.target.closest('button'); if (!b) return; mine = true; setAvg(b.dataset.a === '1'); again(); note(); });
+    const setAvg = (v) => { avg = v; [...$('cavg').children].forEach((x) => x.setAttribute('aria-pressed', (x.dataset.a === '1') === v)); };
+    $('compare').addEventListener('click', (e) => { if (e.target.closest('[data-u]')) mine = true; }); document.addEventListener('es-unit', note);
+    $('clink').addEventListener('click', async () => { const u = location.origin + location.pathname + link(); try { await navigator.clipboard.writeText(u); $('clmsg').textContent = 'Copied.'; } catch (e) { $('clmsg').textContent = u; } });
+    // #c=PEPE,YEE&by=people&avg
+    openChart = (h) => {
+      const [a, ...o] = h.slice(3).split('&'), want = decodeURIComponent(a).split(',').map((x) => x.trim()).filter(Boolean), got = [], no = [];
+      for (const w of want) { const n = names.find((k) => k === w) || names.find((k) => k.toLowerCase() === w.toLowerCase()); if (!n) no.push(w); else if (!got.includes(n) && got.length < 4) got.push(n); }
+      if (dlg.open) dlg.close();
+      if (got.length) { mine = true; slot.fill(null); got.forEach((n, i) => { slot[i] = n; }); setAvg(o.includes('avg')); const by = (o.find((x) => x.startsWith('by=')) || '').slice(3); ES.setUnit(Object.keys(BY).find((k) => BY[k] === by) || 'e'); show(); }
+      if (no.length) msg.textContent = `No emote called ${no.map(short).join(' or ')}.`;
+      $('compare').scrollIntoView();
+    };
     show();
   }
 
@@ -203,10 +226,12 @@
   say.addEventListener('input', guess);
 
   let P = null;
-  const need = () => P || (P = ES.load().then((d) => { D = d; bump(); map(); bees(); reach(); rest(); compare(); }).catch((e) => { P = null; $('found').replaceChildren(el('p', 'sub', 'Couldn’t load the emote numbers. Reload to try again.')); throw e; }));
-  const open = () => { const m = /^#e=(.+)$/.exec(location.hash); if (m) need().then(() => { const w = decodeURIComponent(m[1]); if (D.emotes[w]) go(w); }).catch(() => {}); };
-  const io = new IntersectionObserver((es) => { if (es.some((e) => e.isIntersecting)) { io.disconnect(); need().catch(() => {}); } }, { rootMargin: '700px 0px' });
-  ['bump', 'look', 'compare'].forEach((i) => io.observe($(i)));
-  const io2 = new IntersectionObserver((es) => { if (es.some((e) => e.isIntersecting)) { io2.disconnect(); guess(); } }, { rootMargin: '200px 0px' }); io2.observe($('try'));
-  addEventListener('hashchange', open); open(); addEventListener('scroll', hideTip, { passive: true });
+  // The two things at the top first, then the charts below one at a time so the page stays responsive.
+  const below = async () => { let moved = false; ['wheel', 'touchstart', 'keydown', 'pointerdown'].forEach((k) => addEventListener(k, () => { moved = true; }, { once: true, passive: true }));
+    for (const f of [bump, map, bees, words, reach, when, () => air(S.occ), () => occasions(S.occ), combos]) { await new Promise((r) => setTimeout(r)); f(); }
+    const t = /^#[a-z]+$/.test(location.hash) && $(location.hash.slice(1)); if (t && !moved) t.scrollIntoView(); };
+  const need = () => P || (P = ES.load().then((d) => { D = d; lookup(); compare(); below(); }).catch((e) => { P = null; $('found').replaceChildren(el('p', 'sub', 'Couldn’t load the emote numbers. Reload to try again.')); throw e; }));
+  const open = () => { const h = location.hash; if (!/^#[ec]=./.test(h)) return; need().then(() => { if (h[1] === 'c') return openChart(h); const w = decodeURIComponent(h.slice(3)); if (D.emotes[w]) go(w); }).catch(() => {}); };
+  const io = new IntersectionObserver((es) => { if (es.some((e) => e.isIntersecting)) { io.disconnect(); guess(); } }, { rootMargin: '200px 0px' }); io.observe($('try'));
+  need().catch(() => {}); addEventListener('hashchange', open); open(); addEventListener('scroll', hideTip, { passive: true });
 })();

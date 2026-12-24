@@ -3,7 +3,7 @@ from common import *
 import duckdb,time,os,sys
 
 t=time.time()
-c=duckdb.connect(); c.execute("SET TimeZone='UTC'; SET memory_limit='28GB'; SET threads=22; SET preserve_insertion_order=false")
+c=duckdb.connect(); c.execute("SET TimeZone='UTC'; SET memory_limit='8GB'; SET threads=16; SET preserve_insertion_order=false")
 c.execute(f"SET temp_directory='{W}/tmp'")
 c.execute(f"""COPY (
  WITH t AS (SELECT date_trunc('month',ts)::DATE m, unnest(list_distinct(list_transform(string_split(text,' '), lambda x: split_part(x,':',1)))) tok, (text NOT LIKE '% %') solo

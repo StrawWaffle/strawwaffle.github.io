@@ -12,12 +12,15 @@ window.EmoteStats = (() => {
   const series = (d, e) => unit === 'p' ? e.q : unit === 'm' ? e.s[1] : e.s[1].map((x, i) => x / d.per[e.s[0] + i]);
   const peak = (e) => month({ e: e.pe, m: e.pk, p: e.pp }[unit]);
   document.addEventListener('click', (ev) => {
-    const b = ev.target.closest('.unit [data-u]'); if (!b || b.dataset.u === unit) return;
-    unit = b.dataset.u;
+    const b = ev.target.closest('.unit [data-u]'); if (b) setUnit(b.dataset.u);
+  });
+  function setUnit(u) {
+    if (u === unit || !Object.hasOwn(UNIT, u)) return;
+    unit = u;
     document.querySelectorAll('.unit [data-u]').forEach((x) => x.setAttribute('aria-pressed', x.dataset.u === unit));
     document.querySelectorAll('[data-cap]').forEach((x) => { x.textContent = CAP[unit]; });
     document.dispatchEvent(new Event('es-unit'));
-  });
+  }
   function unitSwitch() {
     const s = el('span', 'unit'); s.setAttribute('role', 'group'); s.setAttribute('aria-label', 'Out of all');
     for (const u in UNIT) { const b = el('button', null, UNIT[u]); b.type = 'button'; b.dataset.u = u; b.setAttribute('aria-pressed', u === unit); s.append(b); }
@@ -90,5 +93,5 @@ window.EmoteStats = (() => {
     if (e.nt) row('Used at the same moments', list(e.nt));
     box.append(dl); return box;
   }
-  return { unit: () => unit, series, load, card, pic, el, num, month, at, short };
+  return { unit: () => unit, setUnit, series, load, card, pic, el, num, month, at, short };
 })();

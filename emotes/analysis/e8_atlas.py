@@ -2,7 +2,7 @@
 from common import *
 import subprocess,io,numpy as np
 from PIL import Image
-V=json.load(open(WS+'strawwaffle.github.io/emotes/versions.json',encoding='utf8'))['emotes']; H=WS+'dgg-dvr/site/data/emote-history/img/'; low={k.lower():k for k in V}
+V=json.load(open(REPO+'emotes/versions.json',encoding='utf8'))['emotes']; H=WS+'dgg-dvr/site/data/emote-history/img/'; low={k.lower():k for k in V}
 tot=np.load(W+'/work/out/rel.npz')['tot']; month=con(tag='c1',mem='300MB',th=2).execute(f"select e,sum(uses) from '{W}/work/out/month.parquet' group by 1").fetchall(); U=dict(month)
 G=W+'/dgg-src/'; ls={}
 for r in ('web2','gui2'):

@@ -5,7 +5,7 @@ from collections import defaultdict
 
 L=lambda p: json.load(open(p,encoding='utf8'))
 clean=L(WS+'emotegate/research/data/emotes_clean.json'); hist=L(WS+'dgg-dvr/site/data/emote-history/emote-names.json')
-ver=L(WS+'strawwaffle.github.io/emotes/versions.json'); git=L(W+'/dgg-src/git-names.json'); gui=L(W+'/dgg-src/gui-names.json')
+ver=L(REPO+'emotes/versions.json'); git=L(W+'/dgg-src/git-names.json'); gui=L(W+'/dgg-src/gui-names.json')
 SKIP={'list','F','Cheeks','Jewstiny'}
 git={k:v for k,v in git.items() if k not in SKIP and v[1]!='2013-07-15' and v[1]!='2013-08-21'}
 for d,ns in gui:

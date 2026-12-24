@@ -2,7 +2,7 @@ from common import *
 import duckdb,json,os,sys,time
 tag=sys.argv[1]; globs=sys.argv[2:]
 t=time.time(); N=json.load(open(W+'/work/names.json',encoding='utf8'))
-c=duckdb.connect(); c.execute(f"SET TimeZone='UTC'; SET memory_limit='8GB'; SET threads=7; SET preserve_insertion_order=false; SET temp_directory='{W}/tmp/{tag}'")
+c=duckdb.connect(); c.execute(f"SET TimeZone='UTC'; SET memory_limit='2GB'; SET threads=6; SET preserve_insertion_order=false; SET temp_directory='{W}/tmp/{tag}'")
 c.execute("create table nm(tok varchar,e smallint,a timestamptz,b timestamptz)"); c.executemany("insert into nm values(?,?,?,?)",N['rows'])
 c.execute("create table toks as select distinct tok from nm")
 for f in sorted(sum((__import__('glob').glob(f'{W}/messages/{g}') for g in globs),[])):

@@ -12,7 +12,7 @@ def fix(v,t):
     y=np.array([b for _,b in f],float); y=np.array([np.median(y[max(0,i-1):i+2]) for i in range(len(y))]); s=np.interp(t,[a for a,_ in f],y)
     for a,g in v.get('joins') or []: s=s+(t>=a)*g
     return s
-out=[];lines=[];chap=[]
+out=[];lines=[];chap=[];rows=0
 for v in V:
     T=np.arange(0,int(v['duration'])+10,10); w=v['start']+T+fix(v,T.astype(float))
     ms=sorted({time.strftime('%Y-%m',time.gmtime(x)) for x in (w[0],w[-1]+300)})
@@ -20,7 +20,8 @@ for v in V:
     if not fs: continue
     r=c.execute(f"select epoch(ts)::DOUBLE t,unnest(es) e,unnest(ns) k,len(es) m from read_parquet({fs}) where ts between to_timestamp({w[0]}) and to_timestamp({w[-1]+300})").fetchnumpy()
     b=np.searchsorted(w,r['t'],'right')-1   # chat's 10 s bin on the video's clock; lag is left for later
-    out.append(np.stack([np.full(len(b),v['start']),b*10,r['e']],1).astype('i4'))
+    q,cnt=np.unique(b.astype('i8')*4096+r['e'],return_counts=True); rows+=len(b)   # counted stream by stream, all at once took gigabytes
+    out.append(np.stack([np.full(len(q),v['start']),q//4096*10,q%4096,cnt],1).astype('i4'))
     p=D+f"data/transcripts/{v['id']}.txt"
     if os.path.exists(p):
         for l in open(p,encoding='utf8'):
@@ -29,6 +30,6 @@ for v in V:
     for i,(a,s) in enumerate(v.get('chapters') or []):
         e=v['chapters'][i+1][0] if i+1<len(v['chapters']) else v['duration']; chap.append((v['start'],a,e,s))
 import pandas as pd
-o=np.concatenate(out); pd.DataFrame(o,columns=['s','t','e']).groupby(['s','t','e']).size().reset_index(name='n').to_parquet(f'{W}/work/out/tr/bins{k}.parquet')
+o=np.concatenate(out); pd.DataFrame(o,columns=['s','t','e','n']).groupby(['s','t','e'],as_index=False).n.sum().to_parquet(f'{W}/work/out/tr/bins{k}.parquet')
 pd.DataFrame(lines,columns=['s','t','x']).to_parquet(f'{W}/work/out/tr/lines{k}.parquet'); pd.DataFrame(chap,columns=['s','a','b','x']).to_parquet(f'{W}/work/out/tr/chap{k}.parquet')
-print(k,len(V),len(o),len(lines),len(chap),round(time.time()-t0),'s')
+print(k,len(V),rows,len(lines),len(chap),round(time.time()-t0),'s')

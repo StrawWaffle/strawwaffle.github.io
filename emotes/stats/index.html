@@ -24,7 +24,7 @@ a { color: var(--text); } a:hover { color: var(--mustard); }
 .wrap { max-width: 1000px; margin: 0 auto; padding: 32px 16px 48px; }
 h1 { font: 32px/1.2 var(--type); margin: 0 0 10px; }
 h3 { font: 22px/1.3 var(--type); margin: 0 0 8px; max-width: 34em; text-wrap: balance; }
-h2 { font: 27px/1.3 var(--type); margin: 0 0 8px; } .part { margin: 72px 0 0; padding: 18px 0 0; border-top: 1px dashed var(--rule); } .part + section { margin-top: 26px; } #how .part { margin: 72px 0 14px; }
+h2 { font: 27px/1.3 var(--type); margin: 0 0 8px; } h2.sm { font-size: 22px; } .part { margin: 72px 0 0; padding: 18px 0 0; border-top: 1px dashed var(--rule); } .part + section { margin-top: 26px; } #how .part { margin: 72px 0 14px; }
 .toc { display: flex; flex-wrap: wrap; gap: 6px 20px; margin: 18px 0 0; } .toc a { padding: 3px 0; }
 .fold { color: inherit; font-size: inherit; } .fold > summary { width: auto; } .fold h3 { display: inline; }
 p { max-width: 42em; margin: 0 0 14px; }
@@ -111,11 +111,11 @@ button.es-n:hover { color: var(--mustard); }
 <p>I counted every emote in destiny.gg chat from 2014 to December 2026. That's 311 million messages with 259 million emotes in them, 464 different ones. Then I looked at which words they're typed with and what was being said on stream just before.</p>
 <nav class="toc" aria-label="On this page"><a href="#look">Look one up</a><a href="#compare">Compare</a><a href="#time">Over time</a><a href="#mean">What they mean</a><a href="#who">Who types them</a><a href="#when">When they come out</a><a href="#how">How this was counted</a></nav>
 
-<section id="look"><h3>Look up an emote</h3>
+<section id="look"><h2 class="sm">Look up an emote</h2>
 <label for="q">Name</label><input id="q" type="search" autocomplete="off" spellcheck="false" placeholder="Search 464 emotes">
 <div id="found"></div></section>
 
-<section id="compare"><h3>Compare emotes</h3>
+<section id="compare"><h2 class="sm">Compare emotes</h2>
 <p>Put up to four on one chart. If one is far bigger than the rest, switch to "times its own average" and each gets measured against itself. It starts on PEPE and YEE. The tall spikes in September 2020 and December 2025 are both from a YEE vs PEPE Olympics.</p>
 <form id="cform"><label for="cq">Add an emote</label><div class="crow"><input id="cq" list="cl" autocomplete="off" spellcheck="false" placeholder="monkaS"><button>Add</button></div><datalist id="cl"></datalist></form>
 <p class="sub" id="cmsg" role="status"></p>

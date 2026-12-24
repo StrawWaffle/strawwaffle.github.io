@@ -3,7 +3,7 @@
 set -e
 cd "$(dirname "$0")"
 P=${PYTHON:-python}
-par() { local pids=() p; for s in "$@"; do $P $s & pids+=($!); done; for p in "${pids[@]}"; do wait "$p"; done; }
+par() { echo "== $*"; local pids=() p; for s in "$@"; do $P $s & pids+=($!); done; for p in "${pids[@]}"; do wait "$p"; done; }
 S=${EMOTE_STATS:-$LOCALAPPDATA/strawwaffle/emote-stats}
 mkdir -p "$S/work/emsg" "$S/work/base" "$S/work/out/ew" "$S/work/out/tr" "$S/out_site" "$S/tmp"
 $P a3_tokens.py; $P a1_git_names.py; $P a2_gui_names.py; $P a4_names.py

@@ -1,0 +1,90 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Games - StrawWaffle</title>
+<link rel="icon" type="image/png" href="/favicon.png">
+<meta name="description" content="Free browser games with destiny.gg emotes: Age of Emotes and Emote Showdown.">
+<link rel="preload" href="/fonts/special-elite-latin.woff2" as="font" type="font/woff2" crossorigin>
+<style>
+  /* The homepage's board (../index.html), without its lamp, bulb and tape */
+  @font-face { font-family: 'Special Elite'; font-style: normal; font-weight: 400; font-display: swap; src: url(/fonts/special-elite-latin.woff2) format('woff2'); }
+  @font-face { font-family: 'Special Elite fallback'; src: local('Courier New'), local('CourierNewPSMT'); size-adjust: 87.56%; ascent-override: 80.3%; descent-override: 33.9%; line-gap-override: 0%; }
+  :root {
+    --page: #16131a; --paper: #26212b; --text: #ece3d2; --soft: #bfb5a5; --faint: #9a9082;
+    --coral: #ff8a6e; --mustard: #f2c14e; --teal: #3fb8b0;
+    --type: 'Special Elite', 'Special Elite fallback', 'Courier New', monospace;
+    color-scheme: dark;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0; min-height: 100vh; color: var(--text); font: 16px/1.5 system-ui, -apple-system, sans-serif;
+    background: var(--page) radial-gradient(#ffffff0a 1px, transparent 1.2px) 0 0 / 6px 6px;
+  }
+  main { max-width: 980px; margin: 0 auto; padding: 36px 20px 40px; }
+  a:focus-visible { outline: 2px dashed var(--mustard); outline-offset: 2px; }
+  .home { font: 14px var(--type); color: var(--soft); }
+  h1 { font: 32px var(--type); letter-spacing: 1px; margin: 18px 0 4px; }
+  header p { margin: 0 0 38px; max-width: 60ch; color: var(--soft); }
+  .grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 34px 28px; list-style: none; margin: 0; padding: 0; }
+  .card { position: relative; display: flex; flex-direction: column; background: var(--paper); border-top: 3px solid var(--c); padding: 20px 16px 0; transform: rotate(var(--r)); box-shadow: 0 3px 8px #0008; transition: transform .15s; }
+  .card:hover, .card:focus-within { transform: none; }
+  .pin { position: absolute; z-index: 1; top: -8px; left: 50%; width: 12px; height: 12px; margin-left: -6px; border-radius: 50%; background: var(--c); box-shadow: 0 2px 3px #000a; }
+  .photo { display: block; background: var(--text); padding: 6px 6px 18px; box-shadow: 0 2px 4px #0008; }
+  .photo img { display: block; width: 100%; height: auto; aspect-ratio: 16 / 9; }
+  h2 { font: 24px var(--type); margin: 18px 0 0; color: #fff6e6; }
+  .state { font: 13px var(--type); color: var(--c); margin: 2px 0 0; }
+  .about { margin: 8px 0 18px; color: var(--soft); }
+  .tabs { display: flex; margin: auto -16px 0; border-top: 1px dashed #ffffff26; }
+  .tabs a { flex: 1; text-align: center; padding: 13px 4px; font: 15px var(--type); color: var(--c); text-decoration: none; border-left: 1px dashed #ffffff26; }
+  .tabs a:first-child { border-left: 0; }
+  .tabs a:hover { background: #ffffff0d; }
+  footer { margin-top: 40px; font: 13px/1.6 var(--type); color: var(--faint); }
+  footer a { color: var(--text); }
+  @media (max-width: 680px) {
+    main { padding: 24px 16px 32px; }
+    .grid { grid-template-columns: 1fr; }
+    h1 { font-size: 28px; }
+  }
+  @media (prefers-reduced-motion: reduce) { .card { transition: none; } }
+</style>
+</head>
+<body>
+<main>
+  <header>
+    <a class="home" href="/">StrawWaffle</a>
+    <h1>GAMES</h1>
+    <p>Free, in the browser, made of destiny.gg emotes. You can play without an account. Signing in with destiny.gg gets you online play, and one sign-in works for every game here.</p>
+  </header>
+
+  <!-- One entry per game. A new game: copy an <li>, put a 960x540 picture in this folder. -->
+  <ul class="grid">
+    <li class="card" style="--r:-.7deg;--c:var(--mustard)">
+      <i class="pin"></i>
+      <a class="photo" href="/age-of-emotes/" tabindex="-1" aria-hidden="true"><img src="age-of-emotes.webp" width="960" height="540" alt=""></a>
+      <h2>Age of Emotes</h2>
+      <p class="state">Beta</p>
+      <p class="about">An auto-battler. Shop for emotes, line them up, and watch them fight other chatters' squads. There's a new daily challenge every day, and tournaments.</p>
+      <div class="tabs">
+        <a href="/age-of-emotes/" aria-label="Play Age of Emotes">Play</a>
+        <a href="https://github.com/StrawWaffle/age-of-emotes" aria-label="Source of Age of Emotes">Source</a>
+      </div>
+    </li>
+    <li class="card" style="--r:.6deg;--c:var(--coral)">
+      <i class="pin"></i>
+      <a class="photo" href="/age-of-emotes/brawl.html" tabindex="-1" aria-hidden="true"><img src="emote-showdown.webp" width="960" height="540" alt=""></a>
+      <h2>Emote Showdown</h2>
+      <p class="state">Early test: expect bugs, and tell me about them</p>
+      <p class="about">A 3D arena brawl for up to four. Pick an emote, throw the furniture and be the last one standing. Play against bots, with friends in a room, or ranked, alone or in pairs.</p>
+      <div class="tabs">
+        <a href="/age-of-emotes/brawl.html" aria-label="Play Emote Showdown">Play</a>
+        <a href="https://github.com/StrawWaffle/age-of-emotes/tree/main/src/brawl" aria-label="Source of Emote Showdown">Source</a>
+      </div>
+    </li>
+  </ul>
+
+  <footer>Something broken? Use the Feedback button in the game, or write to <a href="mailto:strawwaffle.dev@proton.me">strawwaffle.dev@proton.me</a> &middot; <a href="/status/">Status</a> &middot; <a href="/privacy/#age-of-emotes">Privacy</a></footer>
+</main>
+</body>
+</html>

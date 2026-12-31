@@ -62,15 +62,16 @@
   .big li .text { zoom: 2; }
   .name { font-size: 13px; color: var(--soft); overflow-wrap: anywhere; text-align: center; }
 
-  /* The base rule chat's own stylesheet gives emotes; emotes.css sizes and animates them. */
-  .emote { display: inline-block; position: relative; overflow: hidden; vertical-align: middle; background-repeat: no-repeat; background-position: 0 0; flex: none; }
+  /* Chat's own base rule for emotes; emotes.css sizes and animates them. Pictures must repeat: many strips
+     come to rest one frame past their end (Clap, BINGQILIN) and are blank without it. */
+  .emote { display: inline-block; position: relative; overflow: hidden; text-indent: -999em; vertical-align: middle; flex: none; }
 
   li.gone .name { color: var(--faint); text-decoration: line-through; }
   .tag { font: 11px var(--type); color: var(--faint); }
 
   /* Pictures from our emote history: a strip shows one frame and steps through the rest. */
-  .pic { display: inline-block; flex: none; background-repeat: no-repeat; background-position: 0 0; vertical-align: middle; }
-  .pic.play { background-repeat: repeat-x; animation: strip var(--d) steps(var(--n)) infinite; }
+  .pic { display: inline-block; flex: none; background-repeat: repeat-x; background-position: 0 0; vertical-align: middle; }
+  .pic.play { animation: strip var(--d) steps(var(--n)) infinite; }
   @keyframes strip { from { background-position: var(--start) 0; } to { background-position: var(--end) 0; } }
   img.pic { image-rendering: auto; }
   @media (prefers-reduced-motion: reduce) { .pic.play { animation: none; } }
@@ -155,6 +156,17 @@
     }
   }, { rootMargin: '400px 0px' });
   document.querySelectorAll('.emote[data-e]').forEach((s) => io.observe(s));
+  // Most emotes play a few times and stop, so start each one over when it scrolls into view.
+  const seen = new IntersectionObserver((entries) => {
+    for (const e of entries) {
+      const s = e.target.querySelector('.emote[data-e]');
+      if (!e.isIntersecting || !s.classList.contains(s.dataset.e)) continue;
+      s.classList.remove(s.dataset.e);
+      void s.offsetWidth;
+      s.classList.add(s.dataset.e);
+    }
+  });
+  items.forEach((li) => seen.observe(li));
 
   let data = null;
   const loadData = () => data || (data = fetch('versions.json').then((r) => { if (!r.ok) throw new Error(r.status); return r.json(); }));

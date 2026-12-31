@@ -116,16 +116,25 @@ class Motion:
                 last = x
         return (first, last, width) if (first, last) != (None, None) else None
 
+    @staticmethod
+    def plain_values(body, vars):
+        body = re.sub(r"(?<![-\w])(width|height|background-size):[^;]*",
+                      lambda m: re.sub(r"var\((--[\w-]+)\)", lambda v: vars.get(v.group(1), v.group(0)), m.group(0)), body)
+        return re.sub(r"calc\(\s*(\d*\.?\d+)(ms|s)\s*\*\s*(\d*\.?\d+)\s*\)",
+                      lambda m: f"{float(m.group(1)) * float(m.group(3)):g}{m.group(2)}", body)
+
     def of(self, name):
         me = f".emote.{name}"
         plain, alone = [], []
         for sels, body in self.rules[name]:
             if any(re.fullmatch(r"(?:\.text\s*>\s*)?" + re.escape(me), x) for x in sels):
                 plain.append(body)
-            elif any(x in (me + ":only-of-type", ".emote + " + me) for x in sels):
+            elif any(re.sub(r"^\.text\s*>\s*", "", x) in (me + ":only-of-type", ".emote + " + me) for x in sels):
                 alone.append(body)  # TeaTime and Chatting only move by such rules
         e, at = {}, 0.0
         vars = dict(re.findall(r"(--[\w-]+):\s*([^;]+)", ";".join(plain)))
+        # Sizes can be var(--size) (BlueWave) and durations calc(.035s * 57) (DANKMEMES).
+        plain, alone = ([self.plain_values(b, vars) for b in bodies] for bodies in (plain, alone))
         for body in plain:
             if (w := re.search(r"(?<![-\w])width:\s*(\d+)px", body)) and int(w.group(1)) >= 8:
                 e["fw"] = min(e.get("fw", 10**6), int(w.group(1)))
@@ -254,6 +263,8 @@ for (c, img), spans in use.items():
     if "bs" in e and e.get("fh"):  # drawn smaller than the file
         w, h = e["bs"][0], e["fh"]
     fw = e.get("fw") if e.get("fw", w) < w else None
+    if fw and e.get("fh", h) < h:  # AngelThump's Halloween strip shows 30 of its 32 px
+        h = e["fh"]
     num = lambda x: int(x) if x == int(x) else x
     versions[c].append({
         "img": img,

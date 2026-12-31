@@ -62,15 +62,16 @@
   .big li .text { zoom: 2; }
   .name { font-size: 13px; color: var(--soft); overflow-wrap: anywhere; text-align: center; }
 
-  /* The base rule chat's own stylesheet gives emotes; emotes.css sizes and animates them. */
-  .emote { display: inline-block; position: relative; overflow: hidden; vertical-align: middle; background-repeat: no-repeat; background-position: 0 0; flex: none; }
+  /* Chat's own base rule for emotes; emotes.css sizes and animates them. Pictures must repeat: many strips
+     come to rest one frame past their end (Clap, BINGQILIN) and are blank without it. */
+  .emote { display: inline-block; position: relative; overflow: hidden; text-indent: -999em; vertical-align: middle; flex: none; }
 
   li.gone .name { color: var(--faint); text-decoration: line-through; }
   .tag { font: 11px var(--type); color: var(--faint); }
 
   /* Pictures from our emote history: a strip shows one frame and steps through the rest. */
-  .pic { display: inline-block; flex: none; background-repeat: no-repeat; background-position: 0 0; vertical-align: middle; }
-  .pic.play { background-repeat: repeat-x; animation: strip var(--d) steps(var(--n)) infinite; }
+  .pic { display: inline-block; flex: none; background-repeat: repeat-x; background-position: 0 0; vertical-align: middle; }
+  .pic.play { animation: strip var(--d) steps(var(--n)) infinite; }
   @keyframes strip { from { background-position: var(--start) 0; } to { background-position: var(--end) 0; } }
   img.pic { image-rendering: auto; }
   @media (prefers-reduced-motion: reduce) { .pic.play { animation: none; } }
@@ -100,7 +101,7 @@
 <body>
 <main class="wrap">
   <h1>Emotes</h1>
-  <p class="meta">All 350 destiny.gg emotes (list from 31 Dec 2026), drawn by destiny.gg's own emote stylesheet, so holiday versions show in season. Click one to see every version it has had since 2020, or switch to "Every version" to scan all of them at once; hover to play it again.</p>
+  <p class="meta">All 351 destiny.gg emotes (list from 31 Dec 2026), drawn by destiny.gg's own emote stylesheet, so holiday versions show in season. Click one to see every version it has had since 2020, or switch to "Every version" to scan all of them at once; hover to play it again.</p>
   <div class="bar">
     <input id="q" type="search" placeholder="Search emotes" aria-label="Search emotes" autocomplete="off" spellcheck="false">
     <span class="count" id="count" aria-live="polite"></span>
@@ -116,7 +117,7 @@
       <option value="4">Pride</option>
       <option value="5">April Fools</option>
     </select>
-    <label><input type="checkbox" id="gone"> Removed (209)</label>
+    <label><input type="checkbox" id="gone"> Removed (208)</label>
     <label><input type="checkbox" id="big"> Bigger</label>
   </div>
   <ul id="list">
@@ -259,6 +260,7 @@
 <li><button type="button" data-n="guh"><span class="text"><span class="emote" data-e="guh"></span></span><span class="name">guh</span></button></li>
 <li><button type="button" data-n="hackerman"><span class="text"><span class="emote" data-e="HACKERMAN"></span></span><span class="name">HACKERMAN</span></button></li>
 <li><button type="button" data-n="hahaa"><span class="text"><span class="emote" data-e="haHAA"></span></span><span class="name">haHAA</span></button></li>
+<li><button type="button" data-n="happynewyear"><span class="text"><span class="emote" data-e="HAPPYNEWYEAR"></span></span><span class="name">HAPPYNEWYEAR</span></button></li>
 <li><button type="button" data-n="heimerdonger"><span class="text"><span class="emote" data-e="HEIMERDONGER"></span></span><span class="name">HEIMERDONGER</span></button></li>
 <li><button type="button" data-n="hesright"><span class="text"><span class="emote" data-e="hesRight"></span></span><span class="name">hesRight</span></button></li>
 <li><button type="button" data-n="hhhehhehe"><span class="text"><span class="emote" data-e="hhhehhehe"></span></span><span class="name">hhhehhehe</span></button></li>
@@ -504,6 +506,17 @@
     }
   }, { rootMargin: '400px 0px' });
   document.querySelectorAll('.emote[data-e]').forEach((s) => io.observe(s));
+  // Most emotes play a few times and stop, so start each one over when it scrolls into view.
+  const seen = new IntersectionObserver((entries) => {
+    for (const e of entries) {
+      const s = e.target.querySelector('.emote[data-e]');
+      if (!e.isIntersecting || !s.classList.contains(s.dataset.e)) continue;
+      s.classList.remove(s.dataset.e);
+      void s.offsetWidth;
+      s.classList.add(s.dataset.e);
+    }
+  });
+  items.forEach((li) => seen.observe(li));
 
   let data = null;
   const loadData = () => data || (data = fetch('versions.json').then((r) => { if (!r.ok) throw new Error(r.status); return r.json(); }));

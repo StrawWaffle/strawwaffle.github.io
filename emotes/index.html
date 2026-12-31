@@ -55,6 +55,7 @@
     padding: 12px 6px 8px; background: var(--paper); color: var(--text); border: 1px solid transparent; cursor: pointer; font: inherit;
   }
   li button:hover { border-color: var(--rule); }
+  .big #list, .big #all { grid-template-columns: repeat(auto-fill, minmax(min(214px, 100%), 1fr)); }
   .big li button { min-height: 150px; }
   /* The box an emote sits in, like a chat line's .text (some rules in emotes.css need it). */
   li .text { flex: 1; display: flex; align-items: center; justify-content: center; min-height: 40px; max-width: 100%; }
@@ -69,8 +70,8 @@
 
   /* Pictures from our emote history: a strip shows one frame and steps through the rest. */
   .pic { display: inline-block; flex: none; background-repeat: no-repeat; background-position: 0 0; vertical-align: middle; }
-  .pic.play { animation: strip var(--d) steps(var(--n)) infinite; }
-  @keyframes strip { to { background-position: var(--end) 0; } }
+  .pic.play { background-repeat: repeat-x; animation: strip var(--d) steps(var(--n)) infinite; }
+  @keyframes strip { from { background-position: var(--start) 0; } to { background-position: var(--end) 0; } }
   img.pic { image-rendering: auto; }
   @media (prefers-reduced-motion: reduce) { .pic.play { animation: none; } }
 
@@ -521,7 +522,9 @@
       const s = el('span', 'pic');
       s.style.width = v.fw + 'px'; s.style.height = v.h + 'px';
       if (lazy) { s.dataset.bg = url; io.observe(s); } else s.style.backgroundImage = url;
-      if (v.n) { s.classList.add('play'); s.style.setProperty('--n', v.n); s.style.setProperty('--d', v.d + 's'); s.style.setProperty('--end', -(v.n * v.fw) + 'px'); }
+      if (v.bs) s.style.backgroundSize = v.bs[0] + 'px ' + v.bs[1] + 'px';
+      if (v.from) s.style.backgroundPosition = v.from + 'px 0';
+      if (v.n) { s.classList.add('play'); s.style.setProperty('--start', (v.from || 0) + 'px'); s.style.setProperty('--n', v.n); s.style.setProperty('--d', v.d + 's'); s.style.setProperty('--end', v.to + 'px'); }
       return s;
     }
     const i = el('img', 'pic');

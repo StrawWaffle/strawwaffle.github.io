@@ -69,35 +69,101 @@ RULE = re.compile(r"([^{}]+)\{([^{}]*)\}")
 TIME = re.compile(r"(\d*\.?\d+)(ms|s)\b")
 
 
-def parse(css):
-    """name -> {img, fw, n, d} for one emotes.css."""
-    css = re.sub(r"/\*.*?\*/", "", css, flags=re.S)
-    out = defaultdict(dict)
-    for sel, body in RULE.findall(css):
-        m = re.fullmatch(r"\s*(?:\.text\s*>\s*)?\.emote\.([A-Za-z0-9_\-]+)\s*", sel)
-        if not m:
-            continue
-        e = out[m.group(1)]
-        img = re.search(r'background-image:\s*url\("?\.\./img/([^")]+)', body)
-        if img:
-            e["img"] = img.group(1)
-            continue
-        w = re.search(r"(?<![-\w])width:\s*(\d+)px", body)
-        if w and int(w.group(1)) >= 8:
-            e["fw"] = min(e.get("fw", 10**6), int(w.group(1)))
-        a = re.search(r"(?<![-\w])animation:\s*([^;]+)", body)
-        if a and "steps(" in a.group(1):
-            st = re.search(r"steps\((\d+)", a.group(1))
-            t = TIME.search(a.group(1))
-            e["n"] = int(st.group(1))
-            if t:
-                e["d"] = float(t.group(1)) / (1000 if t.group(2) == "ms" else 1)
-    return {k: v for k, v in out.items() if "img" in v}
+def pictures(css):
+    """name -> picture for one emotes.css."""
+    return {m.group(1): m.group(2) for m in re.finditer(
+        r'(?<![\w.:>+~-] )(?<![\w.:-])\.emote\.([A-Za-z0-9_\-]+)\s*\{[^{}]*?background-image:\s*url\("?\.\./img/([^")]+)', css)}
+
+
+def px(text, vars={}):
+    """The horizontal px of a background-position, or None ("center", a percentage). Reads var(--x) and
+    products such as calc(76px * -15)."""
+    text = re.sub(r"var\((--[\w-]+)\)", lambda m: vars.get(m.group(1), m.group(0)), text)
+    if c := re.match(r"\s*calc\(\s*(-?[\d.]+)(px)?\s*\*\s*(-?[\d.]+)(px)?\s*\)", text):
+        return float(c.group(1)) * float(c.group(3))
+    m = re.match(r"\s*(-?\d*\.?\d+)(px)?(?=\s|;|$)", text)
+    return float(m.group(1)) if m and (m.group(2) or float(m.group(1)) == 0) else None
+
+
+class Motion:
+    """How one emotes.css shows its strips: the frame's size, and which way the picture steps."""
+
+    def __init__(self, css):
+        css = re.sub(r"/\*.*?\*/", "", css, flags=re.S)
+        self.frames = {m.group(1): m.group(2) for m in
+                       re.finditer(r"@keyframes\s+([\w-]+)\s*\{((?:[^{}]*\{[^{}]*\})*)", css)}
+        self.rules = defaultdict(list)
+        for sel, body in RULE.findall(css):
+            for name in set(re.findall(r"\.emote\.([A-Za-z0-9_\-]+)", sel)):
+                self.rules[name].append(([x.strip() for x in sel.split(",")], body))
+
+    def ends(self, frames, vars):
+        """(first, last, frame width or None) background x of a keyframes block; None where it doesn't say."""
+        first = last = width = None
+        for sel, body in RULE.findall(frames):
+            pos = re.search(r"background-position(?:-x)?:([^;]+)", body)
+            keys = [k.strip() for k in sel.split(",")]
+            if not {"0%", "from", "100%", "to"} & set(keys):
+                if pos:
+                    return None  # frames placed one by one: not an even walk along the strip
+                continue
+            x = px(pos.group(1), vars) if pos else None
+            if w := re.search(r"(?<![-\w])width:\s*(\d+)px", body):
+                width = int(w.group(1))
+            if {"0%", "from"} & set(keys):
+                first = x
+            if {"100%", "to"} & set(keys):
+                last = x
+        return (first, last, width) if (first, last) != (None, None) else None
+
+    def of(self, name):
+        me = f".emote.{name}"
+        plain, alone = [], []
+        for sels, body in self.rules[name]:
+            if any(re.fullmatch(r"(?:\.text\s*>\s*)?" + re.escape(me), x) for x in sels):
+                plain.append(body)
+            elif any(x in (me + ":only-of-type", ".emote + " + me) for x in sels):
+                alone.append(body)  # TeaTime and Chatting only move by such rules
+        e, at = {}, 0.0
+        vars = dict(re.findall(r"(--[\w-]+):\s*([^;]+)", ";".join(plain)))
+        for body in plain:
+            if (w := re.search(r"(?<![-\w])width:\s*(\d+)px", body)) and int(w.group(1)) >= 8:
+                e["fw"] = min(e.get("fw", 10**6), int(w.group(1)))
+            if h := re.search(r"(?<![-\w])height:\s*(\d+)px", body):
+                e["fh"] = int(h.group(1))
+            if z := re.search(r"background-size:\s*(\d+)px\s+(\d+)px", body):
+                e["bs"] = [int(z.group(1)), int(z.group(2))]
+            if (p := re.search(r"background-position:([^;]+)", body)) and px(p.group(1), vars) is not None:
+                at = px(p.group(1), vars)
+        best = None
+        for bodies in (plain, alone):
+            for body in bodies:
+                for a in re.findall(r"(?<![-\w])animation:\s*([^;]+)", body):
+                    long = re.search(r"animation-duration:\s*([^;]+)", body)
+                    for part in re.split(r",(?![^(]*\))", a):
+                        st, t = re.search(r"steps\((\d+)", part), TIME.search(part) or (long and TIME.search(long.group(1)))
+                        if not st or not t or int(st.group(1)) < 2:
+                            continue
+                        n, d = int(st.group(1)), float(t.group(1)) / (1000 if t.group(2) == "ms" else 1)
+                        for word in re.findall(r"[A-Za-z_][\w-]*", part):
+                            if word in self.frames and (r := self.ends(self.frames[word], vars)):
+                                first, last, width = r
+                                first, last = at if first is None else first, at if last is None else last
+                                if d > 0 and last != first and (best is None or n > best["n"]):
+                                    best = {"n": n, "d": round(d, 3), "from": first, "to": last, **({"fw": width} if width else {})}
+            if best:
+                break
+        if best:
+            e.update(best)
+        elif at:
+            e["from"] = at
+        return e
 
 
 index = load(HIST / "index.json")
 use = defaultdict(list)  # (emote, img) -> [[from, until], ...]
-look = {}  # img -> strip details, from the newest CSS that used it
+look = {}  # (emote, img) -> strip details, from the newest CSS that used it
+newest = {}  # (emote, img) -> (that CSS file, the name it had there)
 names_used = defaultdict(set)
 up_s = defaultdict(float)  # emote -> seconds in the list, to leave out tests
 now = datetime.now(timezone.utc).strftime("%Y-%m-%d")
@@ -105,15 +171,22 @@ for v in index["files"]["emotes/emotes.css"]:
     css = (HIST / v["file"]).read_text(encoding="utf-8", errors="replace")
     frm, until = v["from"][:10], (v["until"] or "")[:10] or None
     held = (datetime.fromisoformat(v["until"]) if v["until"] else datetime.now(timezone.utc)) - datetime.fromisoformat(v["from"])
-    rules = parse(css)
+    rules = pictures(css)
     for c in {canonical(name) for name in rules}:
         up_s[c] += held.total_seconds()
-    for name, e in rules.items():
+    for name, img in rules.items():
         c = canonical(name)
-        use[(c, e["img"])].append([frm, until])
+        use[(c, img)].append([frm, until])
         if name != c:
-            names_used[(c, e["img"])].add(name)
-        look[e["img"]] = e
+            names_used[(c, img)].add(name)
+        newest[(c, img)] = (v["file"], name)
+by_file = defaultdict(list)
+for key, (file, name) in newest.items():
+    by_file[file].append((key, name))
+for file, keys in by_file.items():
+    motion = Motion((HIST / file).read_text(encoding="utf-8", errors="replace"))
+    for key, name in keys:
+        look[key] = motion.of(name)
 
 # Themes and credits by image id.
 theme_of, credit_of = {}, {}
@@ -177,15 +250,20 @@ for (c, img), spans in use.items():
     up = None
     if re.fullmatch(r"[0-9a-f]{13}", stem):
         up = datetime.fromtimestamp(int(stem[:8], 16), timezone.utc).strftime("%Y-%m-%d")
-    e = look.get(img, {})
+    e = look[(c, img)]
+    if "bs" in e and e.get("fh"):  # drawn smaller than the file
+        w, h = e["bs"][0], e["fh"]
     fw = e.get("fw") if e.get("fw", w) < w else None
+    num = lambda x: int(x) if x == int(x) else x
     versions[c].append({
         "img": img,
         # A "holiday" picture that was the everyday one for months is the normal version.
         "t": t if (t := theme_of.get(stem) or guess_theme(spans)) in (1, 5) or off_season_days(spans) < 45 else 1,
         "w": w, "h": h,
         **({"fw": fw} if fw else {}),
-        **({"n": e["n"], "d": round(e.get("d") or e["n"] * 0.05, 3)} if fw and e.get("n") else {}),
+        **({"bs": e["bs"]} if fw and "bs" in e else {}),
+        **({"n": e["n"], "d": e["d"], "to": num(e["to"])} if fw and e.get("n") else {}),
+        **({"from": num(e["from"])} if fw and e.get("from") else {}),
         "spans": spans,
         **({"up": up} if up else {}),
         **({"by": credit_of[stem]} if stem in credit_of else {}),

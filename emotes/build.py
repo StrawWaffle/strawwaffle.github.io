@@ -4,8 +4,8 @@ index.html: every current destiny.gg emote, searchable by name. The names come f
 destiny.gg's live emotes.json, read here because the CDN sends no CORS header. The page
 links destiny.gg's own emotes.css, so each emote is drawn and animated as in chat.
 
-versions.json: every picture each emote has had since Oct 2020 (normal and holiday, and
-removed emotes), from the emote history DGG DVR keeps and serves at
+versions.json: every picture each emote has had since Oct 2020 (normal, holiday and April
+Fools, and removed emotes; not the ones that were only up for a few hours, which are tests), from the emote history DGG DVR keeps and serves at
 /dgg-dvr/data/emote-history/img/. Themes and credits come from the Age of Emotes catalog
 and emotegate's research data. Run again when emotes change (and after DGG DVR's history
 has caught up):
@@ -31,7 +31,8 @@ HIST = WS / "dgg-dvr" / "site" / "data" / "emote-history"
 CLEAN = WS / "emotegate" / "research" / "data" / "emotes_clean.json"
 IMAGES = WS / "emotegate" / "research" / "data" / "images.json"
 CATALOG = WS / "age-of-emotes" / "content" / "emote-versions.catalog.json"
-THEMES = {"normal": 1, "christmas": 2, "halloween": 3, "pride": 4}
+THEMES = {"normal": 1, "christmas": 2, "halloween": 3, "pride": 4}  # 5 is April Fools (from emotes.json)
+MIN_UP_S = 12 * 3600
 
 
 def fetch(name):
@@ -46,7 +47,7 @@ def load(p):
 
 # --- Names: the live list, and history names mapped onto one name per emote ---------------
 live = sorted({e["prefix"] for e in json.loads(fetch("emotes.json"))}, key=lambda n: (n.lower(), n))
-clean = load(CLEAN)
+clean = load(CLEAN) + load(CLEAN.with_name("emotes_brief.json"))  # the second: up for a day or two, April Fools
 canon = {}
 for e in clean:
     for a in [e["name"], *e["aliases"]]:
@@ -98,11 +99,16 @@ index = load(HIST / "index.json")
 use = defaultdict(list)  # (emote, img) -> [[from, until], ...]
 look = {}  # img -> strip details, from the newest CSS that used it
 names_used = defaultdict(set)
+up_s = defaultdict(float)  # emote -> seconds in the list, to leave out tests
 now = datetime.now(timezone.utc).strftime("%Y-%m-%d")
 for v in index["files"]["emotes/emotes.css"]:
     css = (HIST / v["file"]).read_text(encoding="utf-8", errors="replace")
     frm, until = v["from"][:10], (v["until"] or "")[:10] or None
-    for name, e in parse(css).items():
+    held = (datetime.fromisoformat(v["until"]) if v["until"] else datetime.now(timezone.utc)) - datetime.fromisoformat(v["from"])
+    rules = parse(css)
+    for c in {canonical(name) for name in rules}:
+        up_s[c] += held.total_seconds()
+    for name, e in rules.items():
         c = canonical(name)
         use[(c, e["img"])].append([frm, until])
         if name != c:
@@ -157,6 +163,8 @@ def guess_theme(spans):
 sizes = {}
 versions = defaultdict(list)
 for (c, img), spans in use.items():
+    if up_s[c] < MIN_UP_S and c not in live:
+        continue
     f = HIST / "img" / img
     if not f.exists():
         continue
@@ -174,7 +182,7 @@ for (c, img), spans in use.items():
     versions[c].append({
         "img": img,
         # A "holiday" picture that was the everyday one for months is the normal version.
-        "t": t if (t := theme_of.get(stem) or guess_theme(spans)) == 1 or off_season_days(spans) < 45 else 1,
+        "t": t if (t := theme_of.get(stem) or guess_theme(spans)) in (1, 5) or off_season_days(spans) < 45 else 1,
         "w": w, "h": h,
         **({"fw": fw} if fw else {}),
         **({"n": e["n"], "d": round(e.get("d") or e["n"] * 0.05, 3)} if fw and e.get("n") else {}),

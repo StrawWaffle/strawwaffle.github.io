@@ -60,7 +60,9 @@ g=pd.read_parquet(O+'guess.parquet').set_index('x').top5; st['gbest']=[[x,round(
 rel=dict(np.load(O+'rel.npz')); mood=pd.read_parquet(O+'mood.parquet').set_index('e'); lift=pd.read_parquet(O+'emo_lift.parquet'); M=dict(np.load(O+'map.npz')); xy=(M['xy']-M['xy'].min(0))/np.ptp(M['xy'],axis=0); mi={int(e):k for k,e in enumerate(M['ok'])}
 rkk=np.argsort(np.argsort(xy,0),0)/(len(xy)-1); xy=.35*xy+.65*rkk; pos=xy*[960,680]
 # each named group gets its label at its densest spot, and pictures move out from under labels
-CL={0:'Pleased',3:'Annoyed',4:'Thinking',5:'Smug and sarcastic',7:'Judging',8:'Sad',10:'Laughing',11:'Comfy',12:'Thirsty',13:'Hype',14:'Tense',15:'Music'}
+# The groups' numbers change with every run, so each name hangs on one typical emote.
+CL={'widepeepoHappy':'Pleased','REE':'Annoyed','MMMM':'Thinking','pepeSmug':'Smug and sarcastic','FeelsWeirdMan':'Judging','Susge':'Suspicious','PepeHands':'Sad','OMEGALUL':'Laughing','pepoComfy':'Comfy','COOMER':'Thirsty','Pog':'Hype','monkaS':'Tense','catJAM':'Music'}
+CL={int(M['lab'][mi[IX[e]]]):n for e,n in CL.items()}; assert len(CL)==13,'two names on one group: read what e3 printed'
 labs=[]
 for k,nm_ in CL.items():
     g_=pos[M['lab']==k]; dm=np.linalg.norm(g_[:,None]-g_[None],axis=2); near_=np.sort(dm,1)[:,:max(4,len(g_)//2)].mean(1); core=g_[near_.argmin()]; print(nm_,len(g_),'spread',round(float(near_.min()))); labs.append([nm_,float(core[0]),float(core[1])-22,9.2*len(nm_)/2+20,26])

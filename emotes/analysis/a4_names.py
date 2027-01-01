@@ -38,9 +38,10 @@ def dend(tok):
     pk=max(n for _,n in r if True); g=[(m,n) for m,n in r if n>=max(40,.05*pk)]
     last=(g or r)[-1][0]; y,mo=int(last[:4]),int(last[5:7]); return f'{y+mo//12}-{mo%12+1:02d}-01'
 rows=[]; how=defaultdict(set)
-FIRST='2020-10-16'
+FIRST='2020-10-16'; brief=set()
+hours=lambda a,b: (dt.datetime.fromisoformat(b.replace('Z','+00:00'))-dt.datetime.fromisoformat(a.replace('Z','+00:00'))).total_seconds()/3600
 for tok,spans in hist.items():
-    c=C(tok)
+    c=C(tok); spans=[s for s in spans if not s[1] or hours(*s)>=12]   # up for less: a test, and often a plain word (TDS, pp)
     for i,(a,b) in enumerate(spans):
         a=a[:10]; b=b[:10] if b else None; src='history'
         if a<=FIRST:   # there before our history began
@@ -49,6 +50,7 @@ for tok,spans in hist.items():
             elif old: a=FIRST if tok not in old else a; a=dstart(tok,'2018-10-01') or FIRST; src='usage'
             else: a=dstart(tok) or FIRST; src='usage'
         elif i==0 and seen.get(c)==a and added.get(c,a)<a: a=added[c]; src='upload'
+        if spans[i][1] and hours(*spans[i])<96 and src=='history': brief.add((tok,a,b))
         rows.append([tok,c,a,b]); how[c].add(src)
 have={(r[0]) for r in rows}
 for tok,(a,b) in git.items():
@@ -57,9 +59,10 @@ for tok,(a,b) in git.items():
         continue
     rows.append([tok,C(tok),a,b or dend(tok)]); how[C(tok)].add('repo')
 for tok,a,b in [('TmpMonkaS','2018-10-24','2019-04-01'),('KaterinoMilk','2019-08-01','2019-09-01')]: rows.append([tok,C(tok),a,b])
-# a day's grace each side: the snapshots are when we saw the change, not when it happened
+# a day's grace each side: the snapshots are when we saw the change, not when it happened. Not for emotes up a few
+# days (April Fools): many are plain words (blue, woman), which the extra days would count.
 f=lambda s,n: (dt.date.fromisoformat(s)+dt.timedelta(n)).isoformat()
-rows=[[t,c,f(a,-1),f(b,1) if b else '2027-01-01'] for t,c,a,b in rows]
+rows=[[t,c,a,max(b,f(a,1))] if (t,a,b) in brief else [t,c,f(a,-1),f(b,1) if b else '2027-01-01'] for t,c,a,b in rows]
 em=sorted({r[1] for r in rows},key=str.lower); ix={e:i for i,e in enumerate(em)}
 json.dump({'emotes':em,'rows':[[t,ix[c],a,b] for t,c,a,b in rows],'src':{c:sorted(s) for c,s in how.items()}},open(W+'/work/names.json','w'),ensure_ascii=False)
 print(len(em),'emotes',len(rows),'spans')

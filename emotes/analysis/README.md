@@ -11,7 +11,7 @@ the chat archive with usernames, so never commit or publish anything from it exc
    --single-branch https://github.com/destinygg/website web2`, and `chat-gui` as `gui2`. They hold the emote lists up to Oct 2018.
 3. Film times: save https://dinkdonk.mov/history/export.csv as `ext/movies.csv`. Stream times come from the `dgg-dvr` repo next to this one.
 4. Python 3.12 with torch (CUDA), transformers, duckdb, pyarrow, pandas, scipy, scikit-learn, umap-learn, wordfreq, pillow.
-5. `bash run.sh`, 20 to 45 minutes depending on what else the PC is doing. `e3` prints the groups on the map; `f1` names them by number (`CL`), so check the names still fit. Then `python ../stats/build.py`.
+5. `bash run.sh`, 20 to 45 minutes depending on what else the PC is doing. `e3` prints the groups on the map; `f1` names each by one typical emote (`CL`), so check the names still fit. Then `python ../stats/build.py`.
 
 A rerun on the same data gives the same numbers (checked 24 Dec 2026, from an empty folder), except two things. The map is laid out
 differently each time, though its groups and everyone's nearest emotes stay the same. The guesser's scores move by a few points.

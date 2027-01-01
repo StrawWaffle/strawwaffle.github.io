@@ -6,6 +6,8 @@ name: Site
 on:
   push:
     branches: [main]
+  schedule:
+    - cron: "20 9 * * *"   # daily, 09:20 UTC: new emotes and credits on /emotes/
   workflow_dispatch:
 concurrency:
   group: deploy
@@ -16,7 +18,23 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - run: mkdir /tmp/site && git archive HEAD | tar -x -C /tmp/site && rm -f /tmp/site/CNAME
+      # The emote list is made fresh here and not committed; the copy in the repo is the fallback. Reads DGG
+      # DVR's emote history from its public mirror, without the pictures. Python's standard library only.
+      - name: Rebuild the emote list
+        id: emotes
+        continue-on-error: true
+        timeout-minutes: 10
+        run: |
+          set -e
+          git clone -q --depth 1 --filter=blob:none --no-checkout https://github.com/StrawWaffle/dgg-dvr /tmp/dvr
+          git -C /tmp/dvr sparse-checkout set --no-cone /site/data/emote-history/index.json /site/data/emote-history/files/
+          git -C /tmp/dvr checkout -q
+          H=/tmp/dvr/site/data/emote-history
+          git -C /tmp/dvr ls-tree -r --name-only HEAD:site/data/emote-history/img > $H/img.txt
+          EMOTE_HISTORY=$H python3 -I emotes/build.py
+          cp emotes/index.html emotes/versions.json /tmp/site/emotes/
       - name: Deploy to strawwaffle.dev
+        if: ${{ github.event_name != 'schedule' || steps.emotes.outcome == 'success' }}
         env:
           DEPLOY_SSH_KEY: ${{ secrets.DEPLOY_SSH_KEY }}
           DEPLOY_KNOWN_HOSTS: ${{ secrets.DEPLOY_KNOWN_HOSTS }}
@@ -25,3 +43,6 @@ jobs:
           printf '%s\n' "$DEPLOY_SSH_KEY" > ~/.ssh/deploy && chmod 600 ~/.ssh/deploy
           printf '%s\n' "$DEPLOY_KNOWN_HOSTS" > ~/.ssh/known_hosts
           tar -czf - -C /tmp/site . | ssh -i ~/.ssh/deploy -o IdentitiesOnly=yes -o BatchMode=yes ubuntu@10.99.99.1 deploy root
+      - name: Say so if the emote list wasn't rebuilt
+        if: ${{ steps.emotes.outcome != 'success' }}
+        run: echo "The emote list wasn't rebuilt, see that step. The site keeps an older copy." && exit 1

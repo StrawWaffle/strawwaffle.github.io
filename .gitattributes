@@ -4,3 +4,5 @@ emotes/analysis export-ignore
 emotes/stats/build.py export-ignore
 emotes/stats/template.html export-ignore
 emotes/analysis/run.sh text eol=lf
+emotes/known.py export-ignore
+emotes/known.json export-ignore

@@ -6,34 +6,34 @@ links destiny.gg's own emotes.css, so each emote is drawn and animated as in cha
 
 versions.json: every picture each emote has had since Oct 2020 (normal, holiday and April
 Fools, and removed emotes) and how many days each emote was in the list, from the emote history DGG DVR keeps and serves at
-/dgg-dvr/data/emote-history/img/. Themes and credits come from the Age of Emotes catalog
-and emotegate's research data. Run again when emotes change (and after DGG DVR's history
-has caught up, or with EMOTE_HISTORY set to a newer copy of dgg-archive's assets/export):
+/dgg-dvr/data/emote-history/img/. Credits come from that history's emotes.json files. What a
+person worked out once (renames, themes the history gets wrong, sizes of pictures no emotes.json
+lists) is in known.json, made by known.py from emotegate's and Age of Emotes' research files.
+
+The deploy job (.forgejo/workflows/site.yml) runs this on every push and once a day, and publishes
+what comes out without committing it. So the copies in the repo are only the fallback. By hand:
 
   python emotes/build.py
 
-Not deployed (export-ignore in .gitattributes).
+EMOTE_HISTORY can point at another copy of the history. Its pictures aren't needed if it has an
+img.txt with their names. Python's standard library only. Not deployed (export-ignore in .gitattributes).
 """
 import hashlib
 import html
 import json
 import os
 import re
+import sys
 import urllib.request
 from collections import defaultdict
 from datetime import datetime, timezone
 from pathlib import Path
 
-from PIL import Image
 
 CDN = "https://r2cdn.destiny.gg/emotes/"
 HERE = Path(__file__).resolve().parent
 WS = HERE.parent.parent  # the strawwaffle workspace
 HIST = Path(os.environ.get("EMOTE_HISTORY") or WS / "dgg-dvr" / "site" / "data" / "emote-history")
-CLEAN = WS / "emotegate" / "research" / "data" / "emotes_clean.json"
-IMAGES = WS / "emotegate" / "research" / "data" / "images.json"
-CATALOG = WS / "age-of-emotes" / "content" / "emote-versions.catalog.json"
-THEMES = {"normal": 1, "christmas": 2, "halloween": 3, "pride": 4}  # 5 is April Fools (from emotes.json)
 DEFAULT_DAYS = 1  # the page hides removed emotes that weren't up longer than this, until asked
 
 
@@ -50,7 +50,8 @@ def load(p):
 # --- Names: the live list, and history names mapped onto one name per emote ---------------
 live_json = json.loads(fetch("emotes.json"))
 live = sorted({e["prefix"] for e in live_json}, key=lambda n: (n.lower(), n))
-clean = load(CLEAN) + load(CLEAN.with_name("emotes_brief.json"))  # the second: up for a day or two, April Fools
+known = load(HERE / "known.json")
+clean = [{"name": n, "aliases": a} for n, a in known["names"]]
 canon = {}
 for e in clean:
     for a in [e["name"], *e["aliases"]]:
@@ -201,14 +202,17 @@ for file, keys in by_file.items():
         look[key] = motion.of(name)
 
 # Themes and credits by image id.
-theme_of, credit_of = {}, {}
-for em in load(CATALOG)["emotes"]:
-    for p in em["pictures"]:
-        theme_of[p["img"]] = THEMES.get(p["theme"], 1)
-for row in load(IMAGES):
-    theme_of.setdefault(row["img"], int(row["theme"]))
-    if row["credits"]:
-        credit_of[row["img"]] = row["credits"][-1]
+theme_of, credit_of, size_of = dict(known["themes"]), dict(known["credits"]), {k: tuple(v) for k, v in known["sizes"].items()}
+for v in index["files"]["emotes/emotes.json"]:  # oldest first, so the newest credit wins
+    for e in load(HIST / v["file"]):
+        for p in e.get("image", []):
+            stem = Path(p["name"]).stem
+            if e.get("theme"):
+                theme_of.setdefault(stem, int(e["theme"]))
+            if (e.get("creator") or "").strip():
+                credit_of[stem] = e["creator"].strip()
+            if p.get("width") and p.get("height"):
+                size_of.setdefault(stem, (p["width"], p["height"]))
 for e in live_json:  # newer than the research data
     for p in e["image"]:
         if (e.get("creator") or "").strip():
@@ -266,18 +270,16 @@ def guess_theme(spans):
     return {"06": 4, "10": 3, "11": 3, "12": 2, "01": 2}.get(m, 1)
 
 
-sizes = {}
+names_file = HIST / "img.txt"
+have = set(names_file.read_text(encoding="utf-8").split()) if names_file.exists() else {
+    p.relative_to(HIST / "img").as_posix() for p in (HIST / "img").rglob("*") if p.is_file()}
 versions = defaultdict(list)
 for (c, img), spans in use.items():
-    f = HIST / "img" / img
-    if not f.exists():
-        continue
-    if img not in sizes:
-        with Image.open(f) as im:
-            sizes[img] = im.size
-    w, h = sizes[img]
-    spans = merge(spans)
     stem = Path(img).stem
+    if img not in have or stem not in size_of:
+        continue
+    w, h = size_of[stem]
+    spans = merge(spans)
     up = None
     if re.fullmatch(r"[0-9a-f]{13}", stem):
         up = datetime.fromtimestamp(int(stem[:8], 16), timezone.utc).strftime("%Y-%m-%d")
@@ -340,6 +342,12 @@ def days(c):
 
 
 live_set = set(live)
+# Nobody looks at what the daily job makes before it's published, so stop if it can't be right.
+was = load(HERE / "versions.json")["emotes"]
+pics = lambda vs: {v["img"] for c in vs for v in vs[c]}
+lost = pics(was) - pics(versions)
+if len(live) < 150 or len(lost) > 20 or sum(n in versions for n in live) < .9 * len(live):
+    sys.exit(f"Not writing: {len(live)} current emotes, {len(lost)} pictures gone since the copy here, e.g. {sorted(lost)[:3]}")
 removed = sorted((c for c in versions if c not in live_set), key=str.lower)
 (HERE / "versions.json").write_text(
     json.dumps({"base": "/dgg-dvr/data/emote-history/img/", "built": now, "emotes": versions, "removed": removed,

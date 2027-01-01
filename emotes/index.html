@@ -56,22 +56,24 @@
     padding: 12px 6px 8px; background: var(--paper); color: var(--text); border: 1px solid transparent; cursor: pointer; font: inherit;
   }
   li button:hover { border-color: var(--rule); }
+  .big #list, .big #all { grid-template-columns: repeat(auto-fill, minmax(min(214px, 100%), 1fr)); }
   .big li button { min-height: 150px; }
   /* The box an emote sits in, like a chat line's .text (some rules in emotes.css need it). */
   li .text { flex: 1; display: flex; align-items: center; justify-content: center; min-height: 40px; max-width: 100%; }
   .big li .text { zoom: 2; }
   .name { font-size: 13px; color: var(--soft); overflow-wrap: anywhere; text-align: center; }
 
-  /* The base rule chat's own stylesheet gives emotes; emotes.css sizes and animates them. */
-  .emote { display: inline-block; position: relative; overflow: hidden; vertical-align: middle; background-repeat: no-repeat; background-position: 0 0; flex: none; }
+  /* Chat's own base rule for emotes; emotes.css sizes and animates them. Pictures must repeat: many strips
+     come to rest one frame past their end (Clap, BINGQILIN) and are blank without it. */
+  .emote { display: inline-block; position: relative; overflow: hidden; text-indent: -999em; vertical-align: middle; flex: none; }
 
   li.gone .name { color: var(--faint); text-decoration: line-through; }
   .tag { font: 11px var(--type); color: var(--faint); }
 
   /* Pictures from our emote history: a strip shows one frame and steps through the rest. */
-  .pic { display: inline-block; flex: none; background-repeat: no-repeat; background-position: 0 0; vertical-align: middle; }
+  .pic { display: inline-block; flex: none; background-repeat: repeat-x; background-position: 0 0; vertical-align: middle; }
   .pic.play { animation: strip var(--d) steps(var(--n)) infinite; }
-  @keyframes strip { to { background-position: var(--end) 0; } }
+  @keyframes strip { from { background-position: var(--start) 0; } to { background-position: var(--end) 0; } }
   img.pic { image-rendering: auto; }
   @media (prefers-reduced-motion: reduce) { .pic.play { animation: none; } }
 
@@ -88,7 +90,7 @@
   .vers .box { display: flex; align-items: center; justify-content: center; min-height: 80px; overflow: hidden; }
   .vers .box > * { zoom: 2; }
   .vers .theme { font: 14px var(--type); }
-  .t1 { color: var(--text); } .t2 { color: var(--coral); } .t3 { color: var(--mustard); } .t4 { color: var(--lavender); }
+  .t1 { color: var(--text); } .t2 { color: var(--coral); } .t3 { color: var(--mustard); } .t4 { color: var(--lavender); } .t5 { color: var(--teal); }
   .vers .when, .vers .info { font-size: 12px; color: var(--soft); margin: 0; }
   .use { margin-top: 18px; } .use h3 { font: 18px var(--type); margin: 0 0 8px; } .use p { margin: 0 0 12px; color: var(--soft); font-size: 14px; }
   .note { font-size: 12px; color: var(--faint); margin: 14px 0 0; }
@@ -101,7 +103,7 @@
 <body>
 <main class="wrap">
   <h1>Emotes</h1>
-  <p class="meta">All 350 destiny.gg emotes (list from 24 Dec 2026), drawn by destiny.gg's own emote stylesheet, so holiday versions show in season. Click one to see every version it has had since 2020, or switch to "Every version" to scan all of them at once; hover to play it again. There's also <a href="/emotes/stats/">what chat does with them</a>.</p>
+  <p class="meta">All 351 destiny.gg emotes (list from 1 Jan 2027), drawn by destiny.gg's own emote stylesheet, so holiday versions show in season. Click one to see every version it has had since 2020, or switch to "Every version" to scan all of them at once; hover to play it again. There's also <a href="/emotes/stats/">what chat does with them</a>.</p>
   <div class="bar">
     <input id="q" type="search" placeholder="Search emotes" aria-label="Search emotes" autocomplete="off" spellcheck="false">
     <span class="count" id="count" aria-live="polite"></span>
@@ -115,8 +117,9 @@
       <option value="2">Christmas</option>
       <option value="3">Halloween</option>
       <option value="4">Pride</option>
+      <option value="5">April Fools</option>
     </select>
-    <label><input type="checkbox" id="gone"> Removed (98)</label>
+    <label><input type="checkbox" id="gone"> Removed (208)</label>
     <label><input type="checkbox" id="big"> Bigger</label>
   </div>
   <ul id="list">
@@ -259,6 +262,7 @@
 <li><button type="button" data-n="guh"><span class="text"><span class="emote" data-e="guh"></span></span><span class="name">guh</span></button></li>
 <li><button type="button" data-n="hackerman"><span class="text"><span class="emote" data-e="HACKERMAN"></span></span><span class="name">HACKERMAN</span></button></li>
 <li><button type="button" data-n="hahaa"><span class="text"><span class="emote" data-e="haHAA"></span></span><span class="name">haHAA</span></button></li>
+<li><button type="button" data-n="happynewyear"><span class="text"><span class="emote" data-e="HAPPYNEWYEAR"></span></span><span class="name">HAPPYNEWYEAR</span></button></li>
 <li><button type="button" data-n="heimerdonger"><span class="text"><span class="emote" data-e="HEIMERDONGER"></span></span><span class="name">HEIMERDONGER</span></button></li>
 <li><button type="button" data-n="hesright"><span class="text"><span class="emote" data-e="hesRight"></span></span><span class="name">hesRight</span></button></li>
 <li><button type="button" data-n="hhhehhehe"><span class="text"><span class="emote" data-e="hhhehhehe"></span></span><span class="name">hhhehhehe</span></button></li>
@@ -490,7 +494,7 @@
   const dlg = $('dlg'), dbody = $('dbody'), view = $('view'), theme = $('theme'), allList = $('all');
   let allItems = null;
   let items = [...list.querySelectorAll('li')];
-  const THEMES = ['', 'Normal', 'Christmas', 'Halloween', 'Pride'];
+  const THEMES = ['', 'Normal', 'Christmas', 'Halloween', 'Pride', 'April Fools'];
   const MONTHS = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
 
   // Draw an emote only once it's near the screen, so the page doesn't fetch every picture at once.
@@ -504,6 +508,17 @@
     }
   }, { rootMargin: '400px 0px' });
   document.querySelectorAll('.emote[data-e]').forEach((s) => io.observe(s));
+  // Most emotes play a few times and stop, so start each one over when it scrolls into view.
+  const seen = new IntersectionObserver((entries) => {
+    for (const e of entries) {
+      const s = e.target.querySelector('.emote[data-e]');
+      if (!e.isIntersecting || !s.classList.contains(s.dataset.e)) continue;
+      s.classList.remove(s.dataset.e);
+      void s.offsetWidth;
+      s.classList.add(s.dataset.e);
+    }
+  });
+  items.forEach((li) => seen.observe(li));
 
   let data = null;
   const loadData = () => data || (data = fetch('versions.json').then((r) => { if (!r.ok) throw new Error(r.status); return r.json(); }));
@@ -522,7 +537,9 @@
       const s = el('span', 'pic');
       s.style.width = v.fw + 'px'; s.style.height = v.h + 'px';
       if (lazy) { s.dataset.bg = url; io.observe(s); } else s.style.backgroundImage = url;
-      if (v.n) { s.classList.add('play'); s.style.setProperty('--n', v.n); s.style.setProperty('--d', v.d + 's'); s.style.setProperty('--end', -(v.n * v.fw) + 'px'); }
+      if (v.bs) s.style.backgroundSize = v.bs[0] + 'px ' + v.bs[1] + 'px';
+      if (v.from) s.style.backgroundPosition = v.from + 'px 0';
+      if (v.n) { s.classList.add('play'); s.style.setProperty('--start', (v.from || 0) + 'px'); s.style.setProperty('--n', v.n); s.style.setProperty('--d', v.d + 's'); s.style.setProperty('--end', v.to + 'px'); }
       return s;
     }
     const i = el('img', 'pic');

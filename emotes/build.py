@@ -5,17 +5,19 @@ destiny.gg's live emotes.json, read here because the CDN sends no CORS header. T
 links destiny.gg's own emotes.css, so each emote is drawn and animated as in chat.
 
 versions.json: every picture each emote has had since Oct 2020 (normal, holiday and April
-Fools, and removed emotes; not the ones that were only up for a few hours, which are tests), from the emote history DGG DVR keeps and serves at
+Fools, and removed emotes) and how many days each emote was in the list, from the emote history DGG DVR keeps and serves at
 /dgg-dvr/data/emote-history/img/. Themes and credits come from the Age of Emotes catalog
 and emotegate's research data. Run again when emotes change (and after DGG DVR's history
-has caught up):
+has caught up, or with EMOTE_HISTORY set to a newer copy of dgg-archive's assets/export):
 
   python emotes/build.py
 
 Not deployed (export-ignore in .gitattributes).
 """
+import hashlib
 import html
 import json
+import os
 import re
 import urllib.request
 from collections import defaultdict
@@ -27,12 +29,12 @@ from PIL import Image
 CDN = "https://r2cdn.destiny.gg/emotes/"
 HERE = Path(__file__).resolve().parent
 WS = HERE.parent.parent  # the strawwaffle workspace
-HIST = WS / "dgg-dvr" / "site" / "data" / "emote-history"
+HIST = Path(os.environ.get("EMOTE_HISTORY") or WS / "dgg-dvr" / "site" / "data" / "emote-history")
 CLEAN = WS / "emotegate" / "research" / "data" / "emotes_clean.json"
 IMAGES = WS / "emotegate" / "research" / "data" / "images.json"
 CATALOG = WS / "age-of-emotes" / "content" / "emote-versions.catalog.json"
 THEMES = {"normal": 1, "christmas": 2, "halloween": 3, "pride": 4}  # 5 is April Fools (from emotes.json)
-MIN_UP_S = 12 * 3600
+DEFAULT_DAYS = 1  # the page hides removed emotes that weren't up longer than this, until asked
 
 
 def fetch(name):
@@ -174,7 +176,7 @@ use = defaultdict(list)  # (emote, img) -> [[from, until], ...]
 look = {}  # (emote, img) -> strip details, from the newest CSS that used it
 newest = {}  # (emote, img) -> (that CSS file, the name it had there)
 names_used = defaultdict(set)
-up_s = defaultdict(float)  # emote -> seconds in the list, to leave out tests
+up_s = defaultdict(float)  # emote -> seconds in the list
 now = datetime.now(timezone.utc).strftime("%Y-%m-%d")
 for v in index["files"]["emotes/emotes.css"]:
     css = (HIST / v["file"]).read_text(encoding="utf-8", errors="replace")
@@ -245,8 +247,6 @@ def guess_theme(spans):
 sizes = {}
 versions = defaultdict(list)
 for (c, img), spans in use.items():
-    if up_s[c] < MIN_UP_S and c not in live:
-        continue
     f = HIST / "img" / img
     if not f.exists():
         continue
@@ -283,10 +283,18 @@ for (c, img), spans in use.items():
 for c in versions:
     versions[c].sort(key=lambda v: (v["spans"][0][0], v["t"]))
 
+
+
+def days(c):
+    """Days an emote was in the list, all its stays added up."""
+    return round(up_s[c] / 86400, 2)
+
+
 live_set = set(live)
 removed = sorted((c for c in versions if c not in live_set), key=str.lower)
 (HERE / "versions.json").write_text(
-    json.dumps({"base": "/dgg-dvr/data/emote-history/img/", "built": now, "emotes": versions, "removed": removed},
+    json.dumps({"base": "/dgg-dvr/data/emote-history/img/", "built": now, "emotes": versions, "removed": removed,
+                "days": {c: days(c) for c in versions}},
                ensure_ascii=False, separators=(",", ":")),
     encoding="utf-8", newline="\n")
 
@@ -294,11 +302,13 @@ removed = sorted((c for c in versions if c not in live_set), key=str.lower)
 d = datetime.now(timezone.utc)
 today = f"{d.day} {d.strftime('%b %Y')}"
 tiles = "\n".join(
-    f'<li><button type="button" data-n="{html.escape(n.lower())}"><span class="text"><span class="emote" data-e="{html.escape(n)}"></span></span><span class="name">{html.escape(n)}</span></button></li>'
+    f'<li><button type="button" data-n="{html.escape(n.lower())}" data-d="{days(n)}"><span class="text"><span class="emote" data-e="{html.escape(n)}"></span></span><span class="name">{html.escape(n)}</span></button></li>'
     for n in live
 )
 page = (HERE / "template.html").read_text(encoding="utf-8")
-page = (page.replace("{{COUNT}}", str(len(live))).replace("{{REMOVED}}", str(len(removed)))
+page = (page.replace("{{COUNT}}", str(len(live))).replace("{{REMOVED}}", str(sum(days(c) > DEFAULT_DAYS for c in removed)))
+        .replace("{{REMOVED_DAYS}}", " ".join(str(days(c)) for c in removed)).replace("{{DAYS}}", str(DEFAULT_DAYS))
+        .replace("{{DATA}}", hashlib.sha256((HERE / "versions.json").read_bytes()).hexdigest()[:8])
         .replace("{{DATE}}", today).replace("{{TILES}}", tiles))
 (HERE / "index.html").write_text(page, encoding="utf-8", newline="\n")
 nv = sum(len(v) for v in versions.values())

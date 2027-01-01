@@ -48,7 +48,8 @@ def load(p):
 
 
 # --- Names: the live list, and history names mapped onto one name per emote ---------------
-live = sorted({e["prefix"] for e in json.loads(fetch("emotes.json"))}, key=lambda n: (n.lower(), n))
+live_json = json.loads(fetch("emotes.json"))
+live = sorted({e["prefix"] for e in live_json}, key=lambda n: (n.lower(), n))
 clean = load(CLEAN) + load(CLEAN.with_name("emotes_brief.json"))  # the second: up for a day or two, April Fools
 canon = {}
 for e in clean:
@@ -208,6 +209,27 @@ for row in load(IMAGES):
     theme_of.setdefault(row["img"], int(row["theme"]))
     if row["credits"]:
         credit_of[row["img"]] = row["credits"][-1]
+for e in live_json:  # newer than the research data
+    for p in e["image"]:
+        if (e.get("creator") or "").strip():
+            credit_of[Path(p["name"]).stem] = e["creator"].strip()
+
+# The credit is free text. Who it names, for the page's filter: joint credits split, one spelling per person.
+SAME = {"cybervegan": "cyver", "prsek": "PRSEK", "eerie recolor": "eerie", "fizzylongstockings": "FizzyLongstockings", "charliezouo": "CharlieZOuO"}
+NOTES = ("tag @", "don't like this emote", "fuck you", "\u2721")  # written in the field, but nobody's name
+IMPORT = re.compile(r"\b(7tv|bttv|ffz)\b", re.I)
+
+
+def people_in(credit):
+    if credit.lower().startswith(NOTES):
+        return []
+    out = []
+    for part in re.split(r"\s*(?:/+|&|,)\s*", credit):
+        part = re.sub(r"\([^)]*\)", "", part)
+        part = re.sub(r"\s*-?\s*\b(7tv|bttv|ffz)\b\s*$", "", part, flags=re.I).strip()
+        if part:
+            out.append(SAME.get(part.lower(), part))
+    return list(dict.fromkeys(out))
 
 
 def merge(spans):
@@ -285,6 +307,33 @@ for c in versions:
 
 
 
+def year_added(first, ups):
+    """The year something was first in the list. Our history starts in Oct 2020 and has few snapshots until
+    Aug 2021, so the upload date decides before then."""
+    if first < "2021-08-25" and ups:
+        first = min(first, *ups)
+    return max(int(first[:4]), 2020)  # 2020 stands for "2020 or earlier"
+
+
+def facts(c):
+    """What the one-per-emote view filters on. An April Fools picture mostly carries another emote's
+    credit, so those only count for emotes that were never anything else."""
+    vs = [v for v in versions[c] if v["t"] != 5] or versions[c]
+    return {"who": sorted({p for v in vs for p in v.get("who", [])}), "im": int(any(v.get("im") for v in vs)),
+            "cr": int(any("by" in v for v in vs)), "y": year_added(min(v["spans"][0][0] for v in vs), [v["up"] for v in vs if "up" in v]),
+            "th": sorted({v["t"] for v in versions[c]})}
+
+
+for c in versions:
+    for v in versions[c]:
+        v["y"] = year_added(v["spans"][0][0], [v["up"]] if "up" in v else [])
+        if "by" in v:
+            if who := people_in(v["by"]):
+                v["who"] = who
+            if IMPORT.search(v["by"]):
+                v["im"] = 1
+
+
 def days(c):
     """Days an emote was in the list, all its stays added up."""
     return round(up_s[c] / 86400, 2)
@@ -294,22 +343,31 @@ live_set = set(live)
 removed = sorted((c for c in versions if c not in live_set), key=str.lower)
 (HERE / "versions.json").write_text(
     json.dumps({"base": "/dgg-dvr/data/emote-history/img/", "built": now, "emotes": versions, "removed": removed,
-                "days": {c: days(c) for c in versions}},
+                "days": {c: days(c) for c in versions}, "facts": {c: facts(c) for c in removed}},
                ensure_ascii=False, separators=(",", ":")),
     encoding="utf-8", newline="\n")
 
 # --- The page ----------------------------------------------------------------------------
 d = datetime.now(timezone.utc)
 today = f"{d.day} {d.strftime('%b %Y')}"
+def attrs(n):
+    if n not in versions:  # newer than our history
+        return f' data-y="{d.year}"'
+    f = facts(n)
+    return (f' data-y="{f["y"]}" data-th="{" ".join(map(str, f["th"]))}"' + (f' data-who="{html.escape("|".join(f["who"]))}"' if f["who"] else "")
+            + (' data-cr="1"' if f["cr"] else "") + (' data-im="1"' if f["im"] else ""))
+
+
+years = "".join(f'<option value="{y}">Added {y}</option>' for y in range(d.year, 2020, -1))
 tiles = "\n".join(
-    f'<li><button type="button" data-n="{html.escape(n.lower())}" data-d="{days(n)}"><span class="text"><span class="emote" data-e="{html.escape(n)}"></span></span><span class="name">{html.escape(n)}</span></button></li>'
+    f'<li><button type="button" data-n="{html.escape(n.lower())}" data-d="{days(n)}"{attrs(n)}><span class="text"><span class="emote" data-e="{html.escape(n)}"></span></span><span class="name">{html.escape(n)}</span></button></li>'
     for n in live
 )
 page = (HERE / "template.html").read_text(encoding="utf-8")
 page = (page.replace("{{COUNT}}", str(len(live))).replace("{{REMOVED}}", str(sum(days(c) > DEFAULT_DAYS for c in removed)))
         .replace("{{REMOVED_DAYS}}", " ".join(str(days(c)) for c in removed)).replace("{{DAYS}}", str(DEFAULT_DAYS))
         .replace("{{DATA}}", hashlib.sha256((HERE / "versions.json").read_bytes()).hexdigest()[:8])
-        .replace("{{DATE}}", today).replace("{{TILES}}", tiles))
+        .replace("{{DATE}}", today).replace("{{YEARS}}", years).replace("{{TILES}}", tiles))
 (HERE / "index.html").write_text(page, encoding="utf-8", newline="\n")
 nv = sum(len(v) for v in versions.values())
 print(f"{len(live)} emotes, {len(removed)} removed, {nv} pictures -> {HERE}")

@@ -40,7 +40,14 @@
   h1 { font: 32px var(--type); letter-spacing: 1px; margin: 0 0 6px; }
   .meta { margin: 0 0 18px; color: var(--soft); font-size: 14px; }
 
-  .bar { position: sticky; top: 0; z-index: 2; display: flex; gap: 10px; align-items: center; flex-wrap: wrap; padding: 10px 0; background: var(--page); }
+  .top { position: sticky; top: 0; z-index: 2; background: var(--page); padding-bottom: 10px; }
+  .bar { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; padding: 10px 0 0; background: var(--page); }
+  /* On a phone only the search stays in view; the filters would cover half the screen. */
+  @media (max-width: 760px) { .top { display: contents; } .search { position: sticky; top: 0; z-index: 2; padding-bottom: 10px; } .search ~ .bar { padding: 0 0 6px; } .bar select, .bar #by { flex: 1 1 calc(50% - 5px); min-width: 0; width: 0; } }
+  .bar select { max-width: 100%; min-height: 34px; } #by { width: 15em; }
+  .bar button { font: 14px var(--type); color: var(--text); background: var(--paper); border: 1px solid var(--rule); padding: 6px 10px; min-height: 34px; cursor: pointer; }
+  .bar button:hover { border-color: var(--mustard); }
+  .bar button[hidden] { display: none; }
   .bar input { flex: 1 1 220px; min-width: 0; font: 18px var(--type); color: var(--text); background: var(--paper); border: 2px solid var(--rule); padding: 8px 10px; }
   .bar input:focus { border-color: var(--mustard); outline: none; }
   .bar label { color: var(--soft); font-size: 14px; white-space: nowrap; display: flex; gap: 6px; align-items: center; }
@@ -94,6 +101,9 @@
   .t1 { color: var(--text); } .t2 { color: var(--coral); } .t3 { color: var(--mustard); } .t4 { color: var(--lavender); } .t5 { color: var(--teal); }
   .vers .when, .vers .info { font-size: 12px; color: var(--soft); margin: 0; }
   .use { margin-top: 18px; } .use h3 { font: 18px var(--type); margin: 0 0 8px; } .use p { margin: 0 0 12px; color: var(--soft); font-size: 14px; }
+  .hint { margin: 2px 0 10px; color: var(--soft); font-size: 14px; } .hint[hidden] { display: none; }
+  .who button, .hint button { font: inherit; color: var(--text); background: none; border: 0; padding: 4px 2px; text-decoration: underline; cursor: pointer; }
+  .who button:hover, .hint button:hover { color: var(--mustard); }
   .note { font-size: 12px; color: var(--faint); margin: 14px 0 0; }
 
   .none { color: var(--soft); margin: 24px 0; }
@@ -105,14 +115,19 @@
 <main class="wrap">
   <h1>Emotes</h1>
   <p class="meta">All {{COUNT}} destiny.gg emotes (list from {{DATE}}), drawn by destiny.gg's own emote stylesheet, so holiday versions show in season. Click one to see every version it has had since 2020, or switch to "Every version" to scan all of them at once; hover to play it again. There's also <a href="/emotes/stats/">what chat does with them</a>.</p>
-  <div class="bar">
+  <div class="top">
+  <div class="bar search">
     <input id="q" type="search" placeholder="Search emotes" aria-label="Search emotes" autocomplete="off" spellcheck="false">
     <span class="count" id="count" aria-live="polite"></span>
+  </div>
+  <div class="bar">
     <select id="view" aria-label="View">
       <option value="one">One per emote</option>
       <option value="all">Every version</option>
     </select>
-    <select id="theme" aria-label="Theme" hidden>
+    <select id="by" aria-label="Credit" title="Who destiny.gg's credit field names for a picture"><option value="">Any credit</option></select>
+    <select id="year" aria-label="Year added"><option value="">Added any year</option>{{YEARS}}<option value="2020">Added 2020 or earlier</option></select>
+    <select id="theme" aria-label="Theme">
       <option value="0">All themes</option>
       <option value="1">Normal</option>
       <option value="2">Christmas</option>
@@ -123,7 +138,10 @@
     <label class="days" title="How long the emote was in destiny.gg's list, all its stays added up. 0 shows every one.">Up for more than <input id="days" type="number" min="0" step="1" value="{{DAYS}}" inputmode="numeric"> days</label>
     <label><input type="checkbox" id="gone"> <span>Removed (<span id="ngone" data-days="{{REMOVED_DAYS}}">{{REMOVED}}</span>)</span></label>
     <label><input type="checkbox" id="big"> Bigger</label>
+    <button type="button" id="clear" hidden>Clear filters</button>
   </div>
+  </div>
+  <p class="hint" id="hint" hidden>These are the emotes as they look now. What you picked may be another version. <button type="button" id="pics">See the pictures themselves</button></p>
   <ul id="list">
 {{TILES}}
   </ul>
@@ -143,7 +161,7 @@
 (() => {
   const $ = (id) => document.getElementById(id);
   const q = $('q'), big = $('big'), gone = $('gone'), count = $('count'), none = $('none'), list = $('list');
-  const dlg = $('dlg'), dbody = $('dbody'), view = $('view'), days = $('days'), theme = $('theme'), allList = $('all');
+  const dlg = $('dlg'), dbody = $('dbody'), view = $('view'), days = $('days'), theme = $('theme'), by = $('by'), year = $('year'), clear = $('clear'), allList = $('all');
   let allItems = null;
   let items = [...list.querySelectorAll('li')];
   const THEMES = ['', 'Normal', 'Christmas', 'Halloween', 'Pride', 'April Fools'];
@@ -211,25 +229,52 @@
     $('ngone').textContent = goneDays.filter((d) => d > min || !min).length;
     const t = q.value.trim().toLowerCase();
     const every = view.value === 'all' && allItems;
-    const th = every ? theme.value : '0';
+    const th = theme.value, yr = year.value, who = by.value;
+    const people = new Map(); let any = 0, no = 0, im = 0;
     const these = every ? allItems : items;
     let shown = 0, all = 0;
     for (const li of these) {
       const b = li.firstElementChild;
       const isGone = li.classList.contains('gone');
       const long = !min || +b.dataset.d > min || (!isGone && min <= DAYS);
-      const ok = long && (!isGone || gone.checked) && (th === '0' || b.dataset.t === th);
-      const hit = ok && (!t || b.dataset.n.includes(t));
+      const ok = long && (!isGone || gone.checked);
+      // Everything but the credit first, so the credit menu can say how many each name has here.
+      const rest = ok && (!t || b.dataset.n.includes(t)) && (th === '0' || (b.dataset.t || b.dataset.th || '').split(' ').includes(th)) && (!yr || b.dataset.y === yr);
+      const names = b.dataset.who ? b.dataset.who.split('|') : [];
+      if (rest) {
+        any++; if (!b.dataset.cr) no++; if (b.dataset.im) im++;
+        for (const n of names) people.set(n, (people.get(n) || 0) + 1);
+      }
+      const hit = rest && (!who || (who === '-' ? !b.dataset.cr : who === '7' ? !!b.dataset.im : names.includes(who.slice(1))));
       li.hidden = !hit;
       if (ok) all++;
       if (hit) shown++;
     }
     count.textContent = shown === all ? `${all}` : `${shown} / ${all}`;
     none.hidden = shown > 0;
+    creditMenu(people, any, no, im);
+    $('hint').hidden = !!every || !shown || (!who || who === '-') && th < '2';
+    clear.hidden = !who && !yr && th === '0';
     const url = new URL(location.href);
-    if (t) url.searchParams.set('q', q.value.trim()); else url.searchParams.delete('q');
+    for (const [k, v] of [['q', q.value.trim()], ['by', { '-': 'none', 7: 'imports' }[who] || who.slice(1)], ['year', yr], ['theme', th === '0' ? '' : THEMES[th].toLowerCase()]]) {
+      if (v) url.searchParams.set(k, v); else url.searchParams.delete(k);
+    }
     history.replaceState(null, '', url);
   }
+
+  // The credit menu: names by how many they have in what's showing. Values: '=name', '-' for none, '7' for imports.
+  function creditMenu(people, any, no, im) {
+    const now = by.value, rows = [['', 'Any credit'], ['-', `No credit (${no})`], ['7', `From 7TV or BTTV (${im})`]];
+    if (now[0] === '=' && !people.has(now.slice(1))) people.set(now.slice(1), 0);
+    for (const [n, k] of [...people].sort((a, b) => b[1] - a[1] || a[0].toLowerCase().localeCompare(b[0].toLowerCase()))) rows.push(['=' + n, `${n} (${k})`]);
+    by.replaceChildren(...rows.map(([v, s]) => { const o = el('option', null, s); o.value = v; return o; }));
+    by.value = now;
+  }
+  function pickCredit(v) {
+    if (![...by.options].some((o) => o.value === v)) { const o = el('option', null, v.slice(1)); o.value = v; by.append(o); }
+    by.value = v;
+  }
+  const mark = (b, f) => { b.dataset.y = f.y; if (f.who && f.who.length) b.dataset.who = f.who.join('|'); if (f.cr || f.by) b.dataset.cr = 1; if (f.im) b.dataset.im = 1; };
 
   // Removed emotes: a tile each, drawn from its last normal picture.
   let goneAdded = false;
@@ -243,7 +288,7 @@
       const vs = d.emotes[n];
       const last = [...vs].reverse().find((v) => v.t === 1) || vs[vs.length - 1];
       const li = el('li', 'gone');
-      const b = el('button'); b.type = 'button'; b.dataset.n = n.toLowerCase(); b.dataset.gone = n; b.dataset.d = d.days[n];
+      const b = el('button'); b.type = 'button'; b.dataset.n = n.toLowerCase(); b.dataset.gone = n; b.dataset.d = d.days[n]; mark(b, d.facts[n]); b.dataset.th = d.facts[n].th.join(' ');
       const t = el('span', 'text'); t.append(pic(last, true));
       const end = vs.map((v) => v.spans[v.spans.length - 1][1]).filter(Boolean).sort().pop();
       b.append(t, el('span', 'name', n), el('span', 'tag', end ? `removed ${month(end)}` : 'removed'));
@@ -265,7 +310,7 @@
     for (const n of names) {
       for (const v of d.emotes[n]) {
         const li = el('li', gone.has(n) ? 'gone' : '');
-        const b = el('button'); b.type = 'button'; b.dataset.n = n.toLowerCase(); b.dataset.t = v.t; b.dataset.d = d.days[n];
+        const b = el('button'); b.type = 'button'; b.dataset.n = n.toLowerCase(); b.dataset.t = v.t; b.dataset.d = d.days[n]; mark(b, v);
         if (gone.has(n)) b.dataset.gone = n; else b.dataset.live = n;
         const t = el('span', 'text'); t.append(pic(v, true));
         b.append(t, el('span', 'name', n), el('span', `tag t${v.t}`, `${THEMES[v.t]} · ${month(v.spans[0][0])}`));
@@ -282,17 +327,23 @@
     if (every) {
       try { await buildAll(); } catch (e) { view.value = 'one'; return setView(); }
     }
-    list.hidden = every; allList.hidden = !every; theme.hidden = !every;
+    list.hidden = every; allList.hidden = !every;
     filter();
   }
   view.addEventListener('change', setView);
-  theme.addEventListener('change', filter);
+  for (const s of [theme, by, year]) s.addEventListener('change', filter);
+  $('pics').addEventListener('click', () => { view.value = 'all'; setView(); });
+  clear.addEventListener('click', () => { theme.value = '0'; by.value = year.value = ''; filter(); by.focus(); });
   allList.addEventListener('click', (e) => {
     const b = e.target.closest('button');
     if (b) open(b.dataset.gone || b.dataset.live, !!b.dataset.gone);
   });
 
-  q.value = new URLSearchParams(location.search).get('q') || '';
+  const asked = new URLSearchParams(location.search);
+  q.value = asked.get('q') || '';
+  if (asked.get('by')) pickCredit({ none: '-', imports: '7' }[asked.get('by')] || '=' + asked.get('by'));
+  year.value = asked.get('year') || ''; if (year.selectedIndex < 0) year.value = '';
+  theme.value = Math.max(0, THEMES.findIndex((n) => n && n.toLowerCase() === asked.get('theme')));
   q.addEventListener('input', filter);
   try { const s = localStorage.getItem('sw-emotes-days'); if (s !== null) days.value = s; } catch (e) {}
   days.addEventListener('input', () => {
@@ -360,6 +411,12 @@
       ul.append(li);
     }
     if (vs.length) parts.push(ul);
+    const named = [...new Set(vs.flatMap((v) => v.who || []))];
+    if (named.length) {
+      const p = el('p', 'who', 'See everything credited to ');
+      named.forEach((n, i) => { const b = el('button', null, n); b.type = 'button'; b.addEventListener('click', () => { close(); q.value = ''; theme.value = '0'; year.value = ''; pickCredit('=' + n); view.value = 'all'; setView(); scrollTo(0, 0); }); p.append(i ? ', ' : '', b); });
+      parts.push(p);
+    }
     const use = el('div', 'use'); parts.push(use);
     parts.push(el('p', 'note', 'From the emote history DGG DVR keeps (every emotes.css since Oct 2020). Before Aug 2021 it has few snapshots, so early dates are rough. Credits are what destiny.gg’s credit field says. Old animations here are the picture’s own frames; the motion destiny.gg adds in CSS shows only on the current version.'));
     dbody.replaceChildren(...parts);

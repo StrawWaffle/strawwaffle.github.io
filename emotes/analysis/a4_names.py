@@ -63,6 +63,8 @@ for tok,a,b in [('TmpMonkaS','2018-10-24','2019-04-01'),('KaterinoMilk','2019-08
 # days (April Fools): many are plain words (blue, woman), which the extra days would count.
 f=lambda s,n: (dt.date.fromisoformat(s)+dt.timedelta(n)).isoformat()
 rows=[[t,c,a,max(b,f(a,1))] if (t,a,b) in brief else [t,c,f(a,-1),f(b,1) if b else '2027-01-01'] for t,c,a,b in rows]
+# The stats end with 2026, so an emote removed after that still counts as live. Move both dates on for a later year.
+STILL='2027-01-01'; rows=[[t,c,x,min(y,STILL)] for t,c,x,y in rows if x<STILL]
 em=sorted({r[1] for r in rows},key=str.lower); ix={e:i for i,e in enumerate(em)}
 json.dump({'emotes':em,'rows':[[t,ix[c],a,b] for t,c,a,b in rows],'src':{c:sorted(s) for c,s in how.items()}},open(W+'/work/names.json','w'),ensure_ascii=False)
 print(len(em),'emotes',len(rows),'spans')

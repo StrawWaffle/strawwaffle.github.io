@@ -61,7 +61,7 @@ rel=dict(np.load(O+'rel.npz')); mood=pd.read_parquet(O+'mood.parquet').set_index
 rkk=np.argsort(np.argsort(xy,0),0)/(len(xy)-1); xy=.35*xy+.65*rkk; pos=xy*[960,680]
 # each named group gets its label at its densest spot, and pictures move out from under labels
 # The groups' numbers change with every run, so each name hangs on one typical emote.
-CL={'widepeepoHappy':'Pleased','REE':'Annoyed','MMMM':'Thinking','pepeSmug':'Smug and sarcastic','FeelsWeirdMan':'Judging','Susge':'Suspicious','PepeHands':'Sad','OMEGALUL':'Laughing','pepoComfy':'Comfy','COOMER':'Thirsty','Pog':'Hype','monkaS':'Tense','catJAM':'Music'}
+CL={'widepeepoHappy':'Pleased','REE':'Annoyed','MMMM':'Thinking','pepeSmug':'Smug and sarcastic','FeelsWeirdMan':'Judging','Susge':'Surprised and suspicious','PepeHands':'Sad','OMEGALUL':'Laughing','ComfyCat':'Comfy','COOMER':'Thirsty','Pog':'Hype','monkaS':'Tense','catJAM':'Music'}
 CL={int(M['lab'][mi[IX[e]]]):n for e,n in CL.items()}; assert len(CL)==13,'two names on one group: read what e3 printed'
 labs=[]
 for k,nm_ in CL.items():
@@ -75,7 +75,7 @@ L_=np.clip(L_,[LW[:,0].max(),14],[960-LW[:,0].max(),666]) if False else np.stack
 for _ in range(900):
     dd=pos[:,None]-pos[None]; ax=np.abs(dd); ov=(ax[...,0]<30)&(ax[...,1]<30); np.fill_diagonal(ov,False); dl=pos[:,None]-L_[None]; ol=(np.abs(dl[...,0])<LW[None,:,0])&(np.abs(dl[...,1])<LW[None,:,1])
     if not ov.any() and not ol.any(): break
-    ds=np.maximum(np.linalg.norm(dd,axis=2,keepdims=True),1e-3); pos+=(dd/ds*ov[...,None]).sum(1)*1.1; pos[:,1]+=(np.where(dl[...,1]>=0,1,-1)*ol).sum(1)*2; pos=np.clip(pos,0,[960,680])
+    ds=np.maximum(np.linalg.norm(dd,axis=2,keepdims=True),1e-3); pos+=(dd/ds*ov[...,None]).sum(1)*1.1; pos[:,1]+=(np.where((dl[...,1]>=0)|(L_[None,:,1]<40),1,-1)*ol).sum(1)*2; pos=np.clip(pos,0,[960,680])
 print('overlaps left',int(ov.sum()/2),'under labels',int(ol.sum())); st['maplabs']=[[l[0],round(float(p[0]/960),3),round(float(p[1]/680),3)] for l,p in zip(labs,L_)]; xy=pos/[960,680]
 cand=np.array([e for e in range(len(EM)) if rel['tot'][e]>20000 and EM[e] in at]); Lm=np.log2((rel['co']+20)/(rel['ex']+20)); rk=us.uses.rank(ascending=False).astype(int); y26=YU[-1]; r26=pd.Series(y26).rank(ascending=False).astype(int); top1=pd.read_parquet(O+'top1.parquet').set_index('e').top
 def nb(R_,e,ok_,k=6): c_=[j for j in cand if j!=e and ok_(j)]; return [EM[j] for j in sorted(c_,key=lambda j:-R_[e,j])[:k]]

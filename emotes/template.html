@@ -46,6 +46,7 @@
   .bar label { color: var(--soft); font-size: 14px; white-space: nowrap; display: flex; gap: 6px; align-items: center; }
   .count { font: 14px var(--type); color: var(--faint); min-width: 7ch; }
   .bar select { font: 14px var(--type); color: var(--text); background: var(--paper); border: 1px solid var(--rule); padding: 6px 8px; }
+  .bar .days input { flex: none; width: 5.5em; font-size: 14px; border-width: 1px; padding: 6px 8px; }
   .bar select:focus { border-color: var(--mustard); outline: none; }
 
   ul[hidden] { display: none; }
@@ -119,7 +120,8 @@
       <option value="4">Pride</option>
       <option value="5">April Fools</option>
     </select>
-    <label><input type="checkbox" id="gone"> Removed ({{REMOVED}})</label>
+    <label class="days" title="How long the emote was in destiny.gg's list, all its stays added up. 0 shows every one.">Up for more than <input id="days" type="number" min="0" step="1" value="{{DAYS}}" inputmode="numeric"> days</label>
+    <label><input type="checkbox" id="gone"> <span>Removed (<span id="ngone" data-days="{{REMOVED_DAYS}}">{{REMOVED}}</span>)</span></label>
     <label><input type="checkbox" id="big"> Bigger</label>
   </div>
   <ul id="list">
@@ -141,7 +143,7 @@
 (() => {
   const $ = (id) => document.getElementById(id);
   const q = $('q'), big = $('big'), gone = $('gone'), count = $('count'), none = $('none'), list = $('list');
-  const dlg = $('dlg'), dbody = $('dbody'), view = $('view'), theme = $('theme'), allList = $('all');
+  const dlg = $('dlg'), dbody = $('dbody'), view = $('view'), days = $('days'), theme = $('theme'), allList = $('all');
   let allItems = null;
   let items = [...list.querySelectorAll('li')];
   const THEMES = ['', 'Normal', 'Christmas', 'Halloween', 'Pride', 'April Fools'];
@@ -171,11 +173,12 @@
   items.forEach((li) => seen.observe(li));
 
   let data = null;
-  const loadData = () => data || (data = fetch('versions.json').then((r) => { if (!r.ok) throw new Error(r.status); return r.json(); }));
+  const loadData = () => data || (data = fetch('versions.json?v={{DATA}}').then((r) => { if (!r.ok) throw new Error(r.status); return r.json(); }));
 
   const el = (tag, cls, text) => { const x = document.createElement(tag); if (cls) x.className = cls; if (text != null) x.textContent = text; return x; };
   const month = (d) => d ? `${MONTHS[+d.slice(5, 7) - 1]} ${d.slice(0, 4)}` : 'now';
   const day = (d) => `${+d.slice(8, 10)} ${MONTHS[+d.slice(5, 7) - 1]} ${d.slice(0, 4)}`;
+  const long = (d) => d < 1 ? (d * 24 < 1.5 ? 'about an hour' : `about ${Math.round(d * 24)} hours`) : d < 1.5 ? 'about a day' : `${Math.round(d).toLocaleString('en')} days`;
   const span = ([a, b]) => { const x = month(a), y = month(b); return x === y ? x : `${x} – ${y}`; };
 
   // One picture from the history. Strips show a frame and step through the rest.
@@ -198,7 +201,14 @@
   }
   let data_base = '';
 
+  // How long an emote was in the list. At the default setting the current ones all show, even on their first day.
+  const DAYS = +days.defaultValue;
+  const minDays = () => Math.max(0, parseFloat(days.value) || 0);
+  const goneDays = $('ngone').dataset.days.split(' ').map(Number);
+
   function filter() {
+    const min = minDays();
+    $('ngone').textContent = goneDays.filter((d) => d > min || !min).length;
     const t = q.value.trim().toLowerCase();
     const every = view.value === 'all' && allItems;
     const th = every ? theme.value : '0';
@@ -206,7 +216,9 @@
     let shown = 0, all = 0;
     for (const li of these) {
       const b = li.firstElementChild;
-      const ok = (!li.classList.contains('gone') || gone.checked) && (th === '0' || b.dataset.t === th);
+      const isGone = li.classList.contains('gone');
+      const long = !min || +b.dataset.d > min || (!isGone && min <= DAYS);
+      const ok = long && (!isGone || gone.checked) && (th === '0' || b.dataset.t === th);
       const hit = ok && (!t || b.dataset.n.includes(t));
       li.hidden = !hit;
       if (ok) all++;
@@ -231,7 +243,7 @@
       const vs = d.emotes[n];
       const last = [...vs].reverse().find((v) => v.t === 1) || vs[vs.length - 1];
       const li = el('li', 'gone');
-      const b = el('button'); b.type = 'button'; b.dataset.n = n.toLowerCase(); b.dataset.gone = n;
+      const b = el('button'); b.type = 'button'; b.dataset.n = n.toLowerCase(); b.dataset.gone = n; b.dataset.d = d.days[n];
       const t = el('span', 'text'); t.append(pic(last, true));
       const end = vs.map((v) => v.spans[v.spans.length - 1][1]).filter(Boolean).sort().pop();
       b.append(t, el('span', 'name', n), el('span', 'tag', end ? `removed ${month(end)}` : 'removed'));
@@ -253,7 +265,7 @@
     for (const n of names) {
       for (const v of d.emotes[n]) {
         const li = el('li', gone.has(n) ? 'gone' : '');
-        const b = el('button'); b.type = 'button'; b.dataset.n = n.toLowerCase(); b.dataset.t = v.t;
+        const b = el('button'); b.type = 'button'; b.dataset.n = n.toLowerCase(); b.dataset.t = v.t; b.dataset.d = d.days[n];
         if (gone.has(n)) b.dataset.gone = n; else b.dataset.live = n;
         const t = el('span', 'text'); t.append(pic(v, true));
         b.append(t, el('span', 'name', n), el('span', `tag t${v.t}`, `${THEMES[v.t]} · ${month(v.spans[0][0])}`));
@@ -282,6 +294,11 @@
 
   q.value = new URLSearchParams(location.search).get('q') || '';
   q.addEventListener('input', filter);
+  try { const s = localStorage.getItem('sw-emotes-days'); if (s !== null) days.value = s; } catch (e) {}
+  days.addEventListener('input', () => {
+    try { if (minDays() === DAYS) localStorage.removeItem('sw-emotes-days'); else localStorage.setItem('sw-emotes-days', minDays()); } catch (e) {}
+    filter();
+  });
   try { gone.checked = localStorage.getItem('sw-emotes-removed') === 'on'; } catch (e) {}
   gone.addEventListener('change', async () => {
     try { localStorage.setItem('sw-emotes-removed', gone.checked ? 'on' : 'off'); } catch (e) {}
@@ -327,7 +344,7 @@
       parts.push(p);
     }
     if (!vs.length) parts.push(el('p', null, 'No older pictures in our history yet (it’s newer than the last copy we have).'));
-    else parts.push(el('p', null, `${vs.length} picture${vs.length > 1 ? 's' : ''} since 2020, oldest first:`));
+    else parts.push(el('p', null, `${vs.length} picture${vs.length > 1 ? 's' : ''} since 2020, oldest first. In the list for ${long(d.days[n])}${isGone ? '' : ' so far'}:`));
     const ul = el('ul', 'vers');
     for (const v of vs) {
       const li = el('li');

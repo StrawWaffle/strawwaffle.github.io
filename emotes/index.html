@@ -46,6 +46,7 @@
   .bar label { color: var(--soft); font-size: 14px; white-space: nowrap; display: flex; gap: 6px; align-items: center; }
   .count { font: 14px var(--type); color: var(--faint); min-width: 7ch; }
   .bar select { font: 14px var(--type); color: var(--text); background: var(--paper); border: 1px solid var(--rule); padding: 6px 8px; }
+  .bar .days input { flex: none; width: 5.5em; font-size: 14px; border-width: 1px; padding: 6px 8px; }
   .bar select:focus { border-color: var(--mustard); outline: none; }
 
   ul[hidden] { display: none; }
@@ -103,7 +104,7 @@
 <body>
 <main class="wrap">
   <h1>Emotes</h1>
-  <p class="meta">All 351 destiny.gg emotes (list from 1 Jan 2027), drawn by destiny.gg's own emote stylesheet, so holiday versions show in season. Click one to see every version it has had since 2020, or switch to "Every version" to scan all of them at once; hover to play it again. There's also <a href="/emotes/stats/">what chat does with them</a>.</p>
+  <p class="meta">All 332 destiny.gg emotes (list from 1 Jan 2027), drawn by destiny.gg's own emote stylesheet, so holiday versions show in season. Click one to see every version it has had since 2020, or switch to "Every version" to scan all of them at once; hover to play it again. There's also <a href="/emotes/stats/">what chat does with them</a>.</p>
   <div class="bar">
     <input id="q" type="search" placeholder="Search emotes" aria-label="Search emotes" autocomplete="off" spellcheck="false">
     <span class="count" id="count" aria-live="polite"></span>
@@ -119,361 +120,343 @@
       <option value="4">Pride</option>
       <option value="5">April Fools</option>
     </select>
-    <label><input type="checkbox" id="gone"> Removed (208)</label>
+    <label class="days" title="How long the emote was in destiny.gg's list, all its stays added up. 0 shows every one.">Up for more than <input id="days" type="number" min="0" step="1" value="1" inputmode="numeric"> days</label>
+    <label><input type="checkbox" id="gone"> <span>Removed (<span id="ngone" data-days="265.29 0.83 1559.84 17.33 0.17 0.04 31.85 0.68 26.52 101.43 0.88 0.04 2.75 51.19 1.82 0.83 0.04 2.21 0.0 0.17 0.16 516.92 13.73 2.66 3.59 13.1 2.12 0.83 0.64 1511.38 2.56 168.35 584.66 294.45 1425.58 1495.08 1655.25 684.59 833.66 198.21 579.07 0.21 968.48 1.65 89.24 0.03 1.59 0.03 98.08 0.83 0.59 0.83 1569.44 0.08 1588.12 3.59 87.97 1637.7 1.88 64.46 1577.68 3.43 506.24 1588.1 1401.25 695.25 184.03 224.92 1.98 0.83 0.86 1.65 2.66 6.49 2.72 1.62 2.96 0.04 0.21 1.65 1484.63 6.59 4.73 47.75 2.59 522.96 50.36 817.66 67.24 3.04 1.98 3.47 34.57 0.04 152.84 746.87 1476.98 0.61 1.65 698.99 4.47 0.71 62.14 26.5 2.66 316.63 2.34 0.83 2.66 91.42 0.16 2.62 50.13 833.63 0.17 175.69 50.42 5.51 277.04 0.49 59.9 59.9 588.0 0.83 1353.67 2.59 1353.61 1353.61 1353.61 1353.57 1446.87 1353.61 1495.86 1978.17 1539.16 1557.73 1353.61 1353.62 1353.61 1353.61 1353.61 1947.03 57.86 918.59 0.7 1495.53 1353.61 1353.61 1407.67 1353.61 58.13 1446.87 1353.61 1353.61 1353.61 1354.22 1353.61 438.34 5.51 108.91 3.45 31.8 0.04 1637.11 20.93 50.43 2.66 2.66 1.65 0.37 133.65 106.67 300.17 1.98 92.11 0.83 0.92 2.66 2.62 1447.36 0.7 2.69 65.07 0.74 1.65 0.17 238.03 0.83 2.52 1.54 4.08 49.39 0.83 0.83 258.98 6.24 0.83 0.68 0.83 485.85 3.71 0.03 14.04 0.5 0.83 2.66 0.49 1.54 0.63 1.65 635.12 716.57 2.59 32.95 1.65 0.96 2.86 0.49 0.03 0.83 0.03 29.94 0.7 19.04 337.89 2.56 19.04 1.65 64.98 1581.25 2.66 0.28 1.04 1.04 19.29 3.59 399.22 1134.11 3.5 16.02 2.71 1.04 3.71 2.81 0.18 61.97 3.59 1.65 0.05 3.59 2.86 0.9 0.93 152.84 3.58 0.14 0.25">193</span>)</span></label>
     <label><input type="checkbox" id="big"> Bigger</label>
   </div>
   <ul id="list">
-<li><button type="button" data-n="abathur"><span class="text"><span class="emote" data-e="Abathur"></span></span><span class="name">Abathur</span></button></li>
-<li><button type="button" data-n="abaw"><span class="text"><span class="emote" data-e="AbaW"></span></span><span class="name">AbaW</span></button></li>
-<li><button type="button" data-n="ackshually"><span class="text"><span class="emote" data-e="ACKSHUALLY"></span></span><span class="name">ACKSHUALLY</span></button></li>
-<li><button type="button" data-n="aitherwave"><span class="text"><span class="emote" data-e="AitherWave"></span></span><span class="name">AitherWave</span></button></li>
-<li><button type="button" data-n="alarma"><span class="text"><span class="emote" data-e="ALARMA"></span></span><span class="name">ALARMA</span></button></li>
-<li><button type="button" data-n="alienpls"><span class="text"><span class="emote" data-e="AlienPls"></span></span><span class="name">AlienPls</span></button></li>
-<li><button type="button" data-n="alo"><span class="text"><span class="emote" data-e="ALO"></span></span><span class="name">ALO</span></button></li>
-<li><button type="button" data-n="amazin"><span class="text"><span class="emote" data-e="AMAZIN"></span></span><span class="name">AMAZIN</span></button></li>
-<li><button type="button" data-n="amogus"><span class="text"><span class="emote" data-e="AMOGUS"></span></span><span class="name">AMOGUS</span></button></li>
-<li><button type="button" data-n="angelthump"><span class="text"><span class="emote" data-e="AngelThump"></span></span><span class="name">AngelThump</span></button></li>
-<li><button type="button" data-n="apehands"><span class="text"><span class="emote" data-e="ApeHands"></span></span><span class="name">ApeHands</span></button></li>
-<li><button type="button" data-n="arrive"><span class="text"><span class="emote" data-e="ARRIVE"></span></span><span class="name">ARRIVE</span></button></li>
-<li><button type="button" data-n="askers"><span class="text"><span class="emote" data-e="Askers"></span></span><span class="name">Askers</span></button></li>
-<li><button type="button" data-n="aslan"><span class="text"><span class="emote" data-e="ASLAN"></span></span><span class="name">ASLAN</span></button></li>
-<li><button type="button" data-n="aware"><span class="text"><span class="emote" data-e="Aware"></span></span><span class="name">Aware</span></button></li>
-<li><button type="button" data-n="awawa"><span class="text"><span class="emote" data-e="AWAWA"></span></span><span class="name">AWAWA</span></button></li>
-<li><button type="button" data-n="awshoot"><span class="text"><span class="emote" data-e="AwShoot"></span></span><span class="name">AwShoot</span></button></li>
-<li><button type="button" data-n="ayaya"><span class="text"><span class="emote" data-e="AYAYA"></span></span><span class="name">AYAYA</span></button></li>
-<li><button type="button" data-n="ayyylmao"><span class="text"><span class="emote" data-e="AYYYLMAO"></span></span><span class="name">AYYYLMAO</span></button></li>
-<li><button type="button" data-n="basedgod"><span class="text"><span class="emote" data-e="BasedGod"></span></span><span class="name">BasedGod</span></button></li>
-<li><button type="button" data-n="basedwatm8"><span class="text"><span class="emote" data-e="BasedWatM8"></span></span><span class="name">BasedWatM8</span></button></li>
-<li><button type="button" data-n="bearsleep"><span class="text"><span class="emote" data-e="BEARSLEEP"></span></span><span class="name">BEARSLEEP</span></button></li>
-<li><button type="button" data-n="bern"><span class="text"><span class="emote" data-e="BERN"></span></span><span class="name">BERN</span></button></li>
-<li><button type="button" data-n="biblethump"><span class="text"><span class="emote" data-e="BibleThump"></span></span><span class="name">BibleThump</span></button></li>
-<li><button type="button" data-n="bingqilin"><span class="text"><span class="emote" data-e="BINGQILIN"></span></span><span class="name">BINGQILIN</span></button></li>
-<li><button type="button" data-n="blackguylaptop"><span class="text"><span class="emote" data-e="BlackGuyLaptop"></span></span><span class="name">BlackGuyLaptop</span></button></li>
-<li><button type="button" data-n="blade"><span class="text"><span class="emote" data-e="BLADE"></span></span><span class="name">BLADE</span></button></li>
-<li><button type="button" data-n="blesstiny"><span class="text"><span class="emote" data-e="BLESSTINY"></span></span><span class="name">BLESSTINY</span></button></li>
-<li><button type="button" data-n="blicky"><span class="text"><span class="emote" data-e="BLICKY"></span></span><span class="name">BLICKY</span></button></li>
-<li><button type="button" data-n="blubstiny"><span class="text"><span class="emote" data-e="BLUBSTINY"></span></span><span class="name">BLUBSTINY</span></button></li>
-<li><button type="button" data-n="bluewave"><span class="text"><span class="emote" data-e="BlueWave"></span></span><span class="name">BlueWave</span></button></li>
-<li><button type="button" data-n="bogged"><span class="text"><span class="emote" data-e="BOGGED"></span></span><span class="name">BOGGED</span></button></li>
-<li><button type="button" data-n="bonk"><span class="text"><span class="emote" data-e="BONK"></span></span><span class="name">BONK</span></button></li>
-<li><button type="button" data-n="boomer"><span class="text"><span class="emote" data-e="BOOMER"></span></span><span class="name">BOOMER</span></button></li>
-<li><button type="button" data-n="boomersippy"><span class="text"><span class="emote" data-e="BoomerSippy"></span></span><span class="name">BoomerSippy</span></button></li>
-<li><button type="button" data-n="buddy-nutcheck"><span class="text"><span class="emote" data-e="buddy-nutcheck"></span></span><span class="name">buddy-nutcheck</span></button></li>
-<li><button type="button" data-n="buttstiny"><span class="text"><span class="emote" data-e="BUTTSTINY"></span></span><span class="name">BUTTSTINY</span></button></li>
-<li><button type="button" data-n="cabge"><span class="text"><span class="emote" data-e="Cabge"></span></span><span class="name">Cabge</span></button></li>
-<li><button type="button" data-n="camoningerland"><span class="text"><span class="emote" data-e="CamOnIngerland"></span></span><span class="name">CamOnIngerland</span></button></li>
-<li><button type="button" data-n="catjam"><span class="text"><span class="emote" data-e="catJAM"></span></span><span class="name">catJAM</span></button></li>
-<li><button type="button" data-n="caught"><span class="text"><span class="emote" data-e="CAUGHT"></span></span><span class="name">CAUGHT</span></button></li>
-<li><button type="button" data-n="chatting"><span class="text"><span class="emote" data-e="Chatting"></span></span><span class="name">Chatting</span></button></li>
-<li><button type="button" data-n="checkem"><span class="text"><span class="emote" data-e="CheckEm"></span></span><span class="name">CheckEm</span></button></li>
-<li><button type="button" data-n="cheerstiny"><span class="text"><span class="emote" data-e="CHEERSTINY"></span></span><span class="name">CHEERSTINY</span></button></li>
-<li><button type="button" data-n="chibidesti"><span class="text"><span class="emote" data-e="ChibiDesti"></span></span><span class="name">ChibiDesti</span></button></li>
-<li><button type="button" data-n="chills"><span class="text"><span class="emote" data-e="CHILLS"></span></span><span class="name">CHILLS</span></button></li>
-<li><button type="button" data-n="chokedank"><span class="text"><span class="emote" data-e="ChokeDank"></span></span><span class="name">ChokeDank</span></button></li>
-<li><button type="button" data-n="chud"><span class="text"><span class="emote" data-e="Chud"></span></span><span class="name">Chud</span></button></li>
-<li><button type="button" data-n="cinema"><span class="text"><span class="emote" data-e="CINEMA"></span></span><span class="name">CINEMA</span></button></li>
-<li><button type="button" data-n="clap"><span class="text"><span class="emote" data-e="Clap"></span></span><span class="name">Clap</span></button></li>
-<li><button type="button" data-n="classic"><span class="text"><span class="emote" data-e="Classic"></span></span><span class="name">Classic</span></button></li>
-<li><button type="button" data-n="clueless"><span class="text"><span class="emote" data-e="Clueless"></span></span><span class="name">Clueless</span></button></li>
-<li><button type="button" data-n="coggers"><span class="text"><span class="emote" data-e="COGGERS"></span></span><span class="name">COGGERS</span></button></li>
-<li><button type="button" data-n="cokejaw"><span class="text"><span class="emote" data-e="COKEJAW"></span></span><span class="name">COKEJAW</span></button></li>
-<li><button type="button" data-n="comfyaya"><span class="text"><span class="emote" data-e="ComfyAYA"></span></span><span class="name">ComfyAYA</span></button></li>
-<li><button type="button" data-n="comfybuddy"><span class="text"><span class="emote" data-e="ComfyBuddy"></span></span><span class="name">ComfyBuddy</span></button></li>
-<li><button type="button" data-n="comfycat"><span class="text"><span class="emote" data-e="ComfyCat"></span></span><span class="name">ComfyCat</span></button></li>
-<li><button type="button" data-n="comfydog"><span class="text"><span class="emote" data-e="ComfyDog"></span></span><span class="name">ComfyDog</span></button></li>
-<li><button type="button" data-n="comfyee"><span class="text"><span class="emote" data-e="ComfYEE"></span></span><span class="name">ComfYEE</span></button></li>
-<li><button type="button" data-n="comfyferret"><span class="text"><span class="emote" data-e="ComfyFerret"></span></span><span class="name">ComfyFerret</span></button></li>
-<li><button type="button" data-n="commmmfy"><span class="text"><span class="emote" data-e="coMMMMfy"></span></span><span class="name">coMMMMfy</span></button></li>
-<li><button type="button" data-n="concerned"><span class="text"><span class="emote" data-e="Concerned"></span></span><span class="name">Concerned</span></button></li>
-<li><button type="button" data-n="cooked"><span class="text"><span class="emote" data-e="Cooked"></span></span><span class="name">Cooked</span></button></li>
-<li><button type="button" data-n="coomer"><span class="text"><span class="emote" data-e="COOMER"></span></span><span class="name">COOMER</span></button></li>
-<li><button type="button" data-n="copium"><span class="text"><span class="emote" data-e="COPIUM"></span></span><span class="name">COPIUM</span></button></li>
-<li><button type="button" data-n="cornpop"><span class="text"><span class="emote" data-e="CORNPOP"></span></span><span class="name">CORNPOP</span></button></li>
-<li><button type="button" data-n="cracked"><span class="text"><span class="emote" data-e="CRACKED"></span></span><span class="name">CRACKED</span></button></li>
-<li><button type="button" data-n="cropstiny"><span class="text"><span class="emote" data-e="CROPSTINY"></span></span><span class="name">CROPSTINY</span></button></li>
-<li><button type="button" data-n="cuckcrab"><span class="text"><span class="emote" data-e="CuckCrab"></span></span><span class="name">CuckCrab</span></button></li>
-<li><button type="button" data-n="cucked"><span class="text"><span class="emote" data-e="Cucked"></span></span><span class="name">Cucked</span></button></li>
-<li><button type="button" data-n="cutestiny"><span class="text"><span class="emote" data-e="CUTESTINY"></span></span><span class="name">CUTESTINY</span></button></li>
-<li><button type="button" data-n="cux"><span class="text"><span class="emote" data-e="CUX"></span></span><span class="name">CUX</span></button></li>
-<li><button type="button" data-n="dafeels"><span class="text"><span class="emote" data-e="DaFeels"></span></span><span class="name">DaFeels</span></button></li>
-<li><button type="button" data-n="dafuk"><span class="text"><span class="emote" data-e="DAFUK"></span></span><span class="name">DAFUK</span></button></li>
-<li><button type="button" data-n="dancer"><span class="text"><span class="emote" data-e="Dancer"></span></span><span class="name">Dancer</span></button></li>
-<li><button type="button" data-n="dankmemes"><span class="text"><span class="emote" data-e="DANKMEMES"></span></span><span class="name">DANKMEMES</span></button></li>
-<li><button type="button" data-n="dankwave"><span class="text"><span class="emote" data-e="DankWave"></span></span><span class="name">DankWave</span></button></li>
-<li><button type="button" data-n="datgeoff"><span class="text"><span class="emote" data-e="DatGeoff"></span></span><span class="name">DatGeoff</span></button></li>
-<li><button type="button" data-n="dcolon"><span class="text"><span class="emote" data-e="DCOLON"></span></span><span class="name">DCOLON</span></button></li>
-<li><button type="button" data-n="death"><span class="text"><span class="emote" data-e="DEATH"></span></span><span class="name">DEATH</span></button></li>
-<li><button type="button" data-n="depresstiny"><span class="text"><span class="emote" data-e="DEPRESSTINY"></span></span><span class="name">DEPRESSTINY</span></button></li>
-<li><button type="button" data-n="derpstiny"><span class="text"><span class="emote" data-e="DERPSTINY"></span></span><span class="name">DERPSTINY</span></button></li>
-<li><button type="button" data-n="destisenpaii"><span class="text"><span class="emote" data-e="DestiSenpaii"></span></span><span class="name">DestiSenpaii</span></button></li>
-<li><button type="button" data-n="dggl"><span class="text"><span class="emote" data-e="dggL"></span></span><span class="name">dggL</span></button></li>
-<li><button type="button" data-n="dinkdonk"><span class="text"><span class="emote" data-e="DinkDonk"></span></span><span class="name">DinkDonk</span></button></li>
-<li><button type="button" data-n="dinothanks"><span class="text"><span class="emote" data-e="diNoThanks"></span></span><span class="name">diNoThanks</span></button></li>
-<li><button type="button" data-n="dinoway"><span class="text"><span class="emote" data-e="diNOWAY"></span></span><span class="name">diNOWAY</span></button></li>
-<li><button type="button" data-n="disgustiny"><span class="text"><span class="emote" data-e="DISGUSTINY"></span></span><span class="name">DISGUSTINY</span></button></li>
-<li><button type="button" data-n="ditchstiny"><span class="text"><span class="emote" data-e="DITCHSTINY"></span></span><span class="name">DITCHSTINY</span></button></li>
-<li><button type="button" data-n="donowall"><span class="text"><span class="emote" data-e="DonoWall"></span></span><span class="name">DonoWall</span></button></li>
-<li><button type="button" data-n="dontsayit"><span class="text"><span class="emote" data-e="DONTSAYIT"></span></span><span class="name">DONTSAYIT</span></button></li>
-<li><button type="button" data-n="doubt"><span class="text"><span class="emote" data-e="DOUBT"></span></span><span class="name">DOUBT</span></button></li>
-<li><button type="button" data-n="drama"><span class="text"><span class="emote" data-e="DRAMA"></span></span><span class="name">DRAMA</span></button></li>
-<li><button type="button" data-n="dravewin"><span class="text"><span class="emote" data-e="Dravewin"></span></span><span class="name">Dravewin</span></button></li>
-<li><button type="button" data-n="duckerz"><span class="text"><span class="emote" data-e="DuckerZ"></span></span><span class="name">DuckerZ</span></button></li>
-<li><button type="button" data-n="durrstiny"><span class="text"><span class="emote" data-e="DURRSTINY"></span></span><span class="name">DURRSTINY</span></button></li>
-<li><button type="button" data-n="eatfresh"><span class="text"><span class="emote" data-e="EatFresh"></span></span><span class="name">EatFresh</span></button></li>
-<li><button type="button" data-n="ech"><span class="text"><span class="emote" data-e="ECH"></span></span><span class="name">ECH</span></button></li>
-<li><button type="button" data-n="evil"><span class="text"><span class="emote" data-e="EVIL"></span></span><span class="name">EVIL</span></button></li>
-<li><button type="button" data-n="feednathan"><span class="text"><span class="emote" data-e="FeedNathan"></span></span><span class="name">FeedNathan</span></button></li>
-<li><button type="button" data-n="feelsamazingman"><span class="text"><span class="emote" data-e="FeelsAmazingMan"></span></span><span class="name">FeelsAmazingMan</span></button></li>
-<li><button type="button" data-n="feelsbadman"><span class="text"><span class="emote" data-e="FeelsBadMan"></span></span><span class="name">FeelsBadMan</span></button></li>
-<li><button type="button" data-n="feelsbirthdayman"><span class="text"><span class="emote" data-e="FeelsBirthdayMan"></span></span><span class="name">FeelsBirthdayMan</span></button></li>
-<li><button type="button" data-n="feelsdankman"><span class="text"><span class="emote" data-e="FeelsDankMan"></span></span><span class="name">FeelsDankMan</span></button></li>
-<li><button type="button" data-n="feelsgimiman"><span class="text"><span class="emote" data-e="FeelsGimiMan"></span></span><span class="name">FeelsGimiMan</span></button></li>
-<li><button type="button" data-n="feelsgoodman"><span class="text"><span class="emote" data-e="FeelsGoodMan"></span></span><span class="name">FeelsGoodMan</span></button></li>
-<li><button type="button" data-n="feelsokayman"><span class="text"><span class="emote" data-e="FeelsOkayMan"></span></span><span class="name">FeelsOkayMan</span></button></li>
-<li><button type="button" data-n="feelsorbman"><span class="text"><span class="emote" data-e="FeelsOrbMan"></span></span><span class="name">FeelsOrbMan</span></button></li>
-<li><button type="button" data-n="feelspeekman"><span class="text"><span class="emote" data-e="FeelsPeekMan"></span></span><span class="name">FeelsPeekMan</span></button></li>
-<li><button type="button" data-n="feelsstrongman"><span class="text"><span class="emote" data-e="FeelsStrongMan"></span></span><span class="name">FeelsStrongMan</span></button></li>
-<li><button type="button" data-n="feelsweirdman"><span class="text"><span class="emote" data-e="FeelsWeirdMan"></span></span><span class="name">FeelsWeirdMan</span></button></li>
-<li><button type="button" data-n="fellforitagain"><span class="text"><span class="emote" data-e="FellForItAgain"></span></span><span class="name">FellForItAgain</span></button></li>
-<li><button type="button" data-n="ferretlol"><span class="text"><span class="emote" data-e="FerretLOL"></span></span><span class="name">FerretLOL</span></button></li>
-<li><button type="button" data-n="fishez"><span class="text"><span class="emote" data-e="fishEZ"></span></span><span class="name">fishEZ</span></button></li>
-<li><button type="button" data-n="fishge"><span class="text"><span class="emote" data-e="Fishge"></span></span><span class="name">Fishge</span></button></li>
-<li><button type="button" data-n="fishies"><span class="text"><span class="emote" data-e="FISHIES"></span></span><span class="name">FISHIES</span></button></li>
-<li><button type="button" data-n="fishshy"><span class="text"><span class="emote" data-e="FishShy"></span></span><span class="name">FishShy</span></button></li>
-<li><button type="button" data-n="fivehead"><span class="text"><span class="emote" data-e="FiveHead"></span></span><span class="name">FiveHead</span></button></li>
-<li><button type="button" data-n="flawlessvictory"><span class="text"><span class="emote" data-e="FlawlessVictory"></span></span><span class="name">FlawlessVictory</span></button></li>
-<li><button type="button" data-n="flipmyburger"><span class="text"><span class="emote" data-e="FLIPMYBURGER"></span></span><span class="name">FLIPMYBURGER</span></button></li>
-<li><button type="button" data-n="foryou"><span class="text"><span class="emote" data-e="ForYou"></span></span><span class="name">ForYou</span></button></li>
-<li><button type="button" data-n="fourhead"><span class="text"><span class="emote" data-e="FourHead"></span></span><span class="name">FourHead</span></button></li>
-<li><button type="button" data-n="frankerz"><span class="text"><span class="emote" data-e="FrankerZ"></span></span><span class="name">FrankerZ</span></button></li>
-<li><button type="button" data-n="fuckmychunguslife"><span class="text"><span class="emote" data-e="FuckMyChungusLife"></span></span><span class="name">FuckMyChungusLife</span></button></li>
-<li><button type="button" data-n="gachigasm"><span class="text"><span class="emote" data-e="gachiGASM"></span></span><span class="name">gachiGASM</span></button></li>
-<li><button type="button" data-n="gaengstalked-in-your-attic-ohio-state-student-makes-thousands-a-month-as-a-gaming-streamer"><span class="text"><span class="emote" data-e="GAENGSTALKED-IN-YOUR-ATTIC-OHIO-STATE-STUDENT-MAKES-THOUSANDS-A-MONTH-AS-A-GAMING-STREAMER"></span></span><span class="name">GAENGSTALKED-IN-YOUR-ATTIC-OHIO-STATE-STUDENT-MAKES-THOUSANDS-A-MONTH-AS-A-GAMING-STREAMER</span></button></li>
-<li><button type="button" data-n="gagaga"><span class="text"><span class="emote" data-e="GAGAGA"></span></span><span class="name">GAGAGA</span></button></li>
-<li><button type="button" data-n="gamba"><span class="text"><span class="emote" data-e="GAMBA"></span></span><span class="name">GAMBA</span></button></li>
-<li><button type="button" data-n="gameofthrows"><span class="text"><span class="emote" data-e="GameOfThrows"></span></span><span class="name">GameOfThrows</span></button></li>
-<li><button type="button" data-n="gatopls"><span class="text"><span class="emote" data-e="GatoPls"></span></span><span class="name">GatoPls</span></button></li>
-<li><button type="button" data-n="gigachad"><span class="text"><span class="emote" data-e="GIGACHAD"></span></span><span class="name">GIGACHAD</span></button></li>
-<li><button type="button" data-n="glizzy"><span class="text"><span class="emote" data-e="GLIZZY"></span></span><span class="name">GLIZZY</span></button></li>
-<li><button type="button" data-n="glorp"><span class="text"><span class="emote" data-e="glorp"></span></span><span class="name">glorp</span></button></li>
-<li><button type="button" data-n="godstiny"><span class="text"><span class="emote" data-e="GODSTINY"></span></span><span class="name">GODSTINY</span></button></li>
-<li><button type="button" data-n="grug"><span class="text"><span class="emote" data-e="GRUG"></span></span><span class="name">GRUG</span></button></li>
-<li><button type="button" data-n="gsn"><span class="text"><span class="emote" data-e="GSN"></span></span><span class="name">GSN</span></button></li>
-<li><button type="button" data-n="guh"><span class="text"><span class="emote" data-e="guh"></span></span><span class="name">guh</span></button></li>
-<li><button type="button" data-n="hackerman"><span class="text"><span class="emote" data-e="HACKERMAN"></span></span><span class="name">HACKERMAN</span></button></li>
-<li><button type="button" data-n="hahaa"><span class="text"><span class="emote" data-e="haHAA"></span></span><span class="name">haHAA</span></button></li>
-<li><button type="button" data-n="happynewyear"><span class="text"><span class="emote" data-e="HAPPYNEWYEAR"></span></span><span class="name">HAPPYNEWYEAR</span></button></li>
-<li><button type="button" data-n="heimerdonger"><span class="text"><span class="emote" data-e="HEIMERDONGER"></span></span><span class="name">HEIMERDONGER</span></button></li>
-<li><button type="button" data-n="hesright"><span class="text"><span class="emote" data-e="hesRight"></span></span><span class="name">hesRight</span></button></li>
-<li><button type="button" data-n="hhhehhehe"><span class="text"><span class="emote" data-e="hhhehhehe"></span></span><span class="name">hhhehhehe</span></button></li>
-<li><button type="button" data-n="hmm"><span class="text"><span class="emote" data-e="Hmm"></span></span><span class="name">Hmm</span></button></li>
-<li><button type="button" data-n="hmmstiny"><span class="text"><span class="emote" data-e="HMMSTINY"></span></span><span class="name">HMMSTINY</span></button></li>
-<li><button type="button" data-n="hollow"><span class="text"><span class="emote" data-e="Hollow"></span></span><span class="name">Hollow</span></button></li>
-<li><button type="button" data-n="huh"><span class="text"><span class="emote" data-e="HUH"></span></span><span class="name">HUH</span></button></li>
-<li><button type="button" data-n="ididntknowthat"><span class="text"><span class="emote" data-e="IDidntKnowThat"></span></span><span class="name">IDidntKnowThat</span></button></li>
-<li><button type="button" data-n="ikneel"><span class="text"><span class="emote" data-e="IKneel"></span></span><span class="name">IKneel</span></button></li>
-<li><button type="button" data-n="iknowwhatyouare"><span class="text"><span class="emote" data-e="IKnowWhatYouAre"></span></span><span class="name">IKnowWhatYouAre</span></button></li>
-<li><button type="button" data-n="imeannn"><span class="text"><span class="emote" data-e="IMEANNN"></span></span><span class="name">IMEANNN</span></button></li>
-<li><button type="button" data-n="impressed"><span class="text"><span class="emote" data-e="IMPRESSED"></span></span><span class="name">IMPRESSED</span></button></li>
-<li><button type="button" data-n="infestiny"><span class="text"><span class="emote" data-e="INFESTINY"></span></span><span class="name">INFESTINY</span></button></li>
-<li><button type="button" data-n="inreallife"><span class="text"><span class="emote" data-e="INREALLIFE"></span></span><span class="name">INREALLIFE</span></button></li>
-<li><button type="button" data-n="itsbecauseyoureyelling"><span class="text"><span class="emote" data-e="ITSBECAUSEYOUREYELLING"></span></span><span class="name">ITSBECAUSEYOUREYELLING</span></button></li>
-<li><button type="button" data-n="itsfine"><span class="text"><span class="emote" data-e="ItsFine"></span></span><span class="name">ItsFine</span></button></li>
-<li><button type="button" data-n="jamstiny"><span class="text"><span class="emote" data-e="JAMSTINY"></span></span><span class="name">JAMSTINY</span></button></li>
-<li><button type="button" data-n="jarvis"><span class="text"><span class="emote" data-e="JARVIS"></span></span><span class="name">JARVIS</span></button></li>
-<li><button type="button" data-n="joever"><span class="text"><span class="emote" data-e="JOEVER"></span></span><span class="name">JOEVER</span></button></li>
-<li><button type="button" data-n="justcantproveityet"><span class="text"><span class="emote" data-e="JustCantProveItYet"></span></span><span class="name">JustCantProveItYet</span></button></li>
-<li><button type="button" data-n="kappa"><span class="text"><span class="emote" data-e="Kappa"></span></span><span class="name">Kappa</span></button></li>
-<li><button type="button" data-n="kappaross"><span class="text"><span class="emote" data-e="KappaRoss"></span></span><span class="name">KappaRoss</span></button></li>
-<li><button type="button" data-n="kek"><span class="text"><span class="emote" data-e="KEK"></span></span><span class="name">KEK</span></button></li>
-<li><button type="button" data-n="king"><span class="text"><span class="emote" data-e="KING"></span></span><span class="name">KING</span></button></li>
-<li><button type="button" data-n="klappa"><span class="text"><span class="emote" data-e="Klappa"></span></span><span class="name">Klappa</span></button></li>
-<li><button type="button" data-n="kyek"><span class="text"><span class="emote" data-e="KYEK"></span></span><span class="name">KYEK</span></button></li>
-<li><button type="button" data-n="kysnow"><span class="text"><span class="emote" data-e="KYSNOW"></span></span><span class="name">KYSNOW</span></button></li>
-<li><button type="button" data-n="leruse"><span class="text"><span class="emote" data-e="LeRuse"></span></span><span class="name">LeRuse</span></button></li>
-<li><button type="button" data-n="lethimcook"><span class="text"><span class="emote" data-e="LETHIMCOOK"></span></span><span class="name">LETHIMCOOK</span></button></li>
-<li><button type="button" data-n="lies"><span class="text"><span class="emote" data-e="LIES"></span></span><span class="name">LIES</span></button></li>
-<li><button type="button" data-n="lifeisgreat"><span class="text"><span class="emote" data-e="LifeIsGreat"></span></span><span class="name">LifeIsGreat</span></button></li>
-<li><button type="button" data-n="listening"><span class="text"><span class="emote" data-e="Listening"></span></span><span class="name">Listening</span></button></li>
-<li><button type="button" data-n="lockedin"><span class="text"><span class="emote" data-e="LOCKEDIN"></span></span><span class="name">LOCKEDIN</span></button></li>
-<li><button type="button" data-n="lonely"><span class="text"><span class="emote" data-e="Lonely"></span></span><span class="name">Lonely</span></button></li>
-<li><button type="button" data-n="lookdown"><span class="text"><span class="emote" data-e="lookDown"></span></span><span class="name">lookDown</span></button></li>
-<li><button type="button" data-n="looking"><span class="text"><span class="emote" data-e="Looking"></span></span><span class="name">Looking</span></button></li>
-<li><button type="button" data-n="lookup"><span class="text"><span class="emote" data-e="LookUp"></span></span><span class="name">LookUp</span></button></li>
-<li><button type="button" data-n="lul"><span class="text"><span class="emote" data-e="LUL"></span></span><span class="name">LUL</span></button></li>
-<li><button type="button" data-n="lulw"><span class="text"><span class="emote" data-e="LULW"></span></span><span class="name">LULW</span></button></li>
-<li><button type="button" data-n="lupus"><span class="text"><span class="emote" data-e="LUPUS"></span></span><span class="name">LUPUS</span></button></li>
-<li><button type="button" data-n="malarkey"><span class="text"><span class="emote" data-e="MALARKEY"></span></span><span class="name">MALARKEY</span></button></li>
-<li><button type="button" data-n="mariopissing"><span class="text"><span class="emote" data-e="MarioPissing"></span></span><span class="name">MarioPissing</span></button></li>
-<li><button type="button" data-n="masterb8"><span class="text"><span class="emote" data-e="MASTERB8"></span></span><span class="name">MASTERB8</span></button></li>
-<li><button type="button" data-n="memegasm"><span class="text"><span class="emote" data-e="Memegasm"></span></span><span class="name">Memegasm</span></button></li>
-<li><button type="button" data-n="mhm"><span class="text"><span class="emote" data-e="mhm"></span></span><span class="name">mhm</span></button></li>
-<li><button type="button" data-n="microaggressions"><span class="text"><span class="emote" data-e="MICROAGGRESSIONS"></span></span><span class="name">MICROAGGRESSIONS</span></button></li>
-<li><button type="button" data-n="milkerino"><span class="text"><span class="emote" data-e="MILKERINO"></span></span><span class="name">MILKERINO</span></button></li>
-<li><button type="button" data-n="miyanobird"><span class="text"><span class="emote" data-e="MiyanoBird"></span></span><span class="name">MiyanoBird</span></button></li>
-<li><button type="button" data-n="miyanohype"><span class="text"><span class="emote" data-e="MiyanoHype"></span></span><span class="name">MiyanoHype</span></button></li>
-<li><button type="button" data-n="mlady"><span class="text"><span class="emote" data-e="MLADY"></span></span><span class="name">MLADY</span></button></li>
-<li><button type="button" data-n="mmmm"><span class="text"><span class="emote" data-e="MMMM"></span></span><span class="name">MMMM</span></button></li>
-<li><button type="button" data-n="mods"><span class="text"><span class="emote" data-e="MODS"></span></span><span class="name">MODS</span></button></li>
-<li><button type="button" data-n="monkagun"><span class="text"><span class="emote" data-e="monkaGun"></span></span><span class="name">monkaGun</span></button></li>
-<li><button type="button" data-n="monkas"><span class="text"><span class="emote" data-e="monkaS"></span></span><span class="name">monkaS</span></button></li>
-<li><button type="button" data-n="monkasmega"><span class="text"><span class="emote" data-e="monkaSMEGA"></span></span><span class="name">monkaSMEGA</span></button></li>
-<li><button type="button" data-n="monkavirus"><span class="text"><span class="emote" data-e="monkaVIRUS"></span></span><span class="name">monkaVIRUS</span></button></li>
-<li><button type="button" data-n="monkavirus"><span class="text"><span class="emote" data-e="monkaVirus"></span></span><span class="name">monkaVirus</span></button></li>
-<li><button type="button" data-n="monkeylistening"><span class="text"><span class="emote" data-e="MonkeyListening"></span></span><span class="name">MonkeyListening</span></button></li>
-<li><button type="button" data-n="mopping"><span class="text"><span class="emote" data-e="MOPPING"></span></span><span class="name">MOPPING</span></button></li>
-<li><button type="button" data-n="motherfuckingame"><span class="text"><span class="emote" data-e="MotherFuckinGame"></span></span><span class="name">MotherFuckinGame</span></button></li>
-<li><button type="button" data-n="nahh"><span class="text"><span class="emote" data-e="NAHH"></span></span><span class="name">NAHH</span></button></li>
-<li><button type="button" data-n="nails"><span class="text"><span class="emote" data-e="NAILS"></span></span><span class="name">NAILS</span></button></li>
-<li><button type="button" data-n="nappa"><span class="text"><span class="emote" data-e="Nappa"></span></span><span class="name">Nappa</span></button></li>
-<li><button type="button" data-n="nathanfeels"><span class="text"><span class="emote" data-e="nathanFeels"></span></span><span class="name">nathanFeels</span></button></li>
-<li><button type="button" data-n="nathanlook"><span class="text"><span class="emote" data-e="nathanLook"></span></span><span class="name">nathanLook</span></button></li>
-<li><button type="button" data-n="nathanooo"><span class="text"><span class="emote" data-e="nathanOOO"></span></span><span class="name">nathanOOO</span></button></li>
-<li><button type="button" data-n="nathanpepe"><span class="text"><span class="emote" data-e="nathanPEPE"></span></span><span class="name">nathanPEPE</span></button></li>
-<li><button type="button" data-n="nathantiny1"><span class="text"><span class="emote" data-e="nathanTiny1"></span></span><span class="name">nathanTiny1</span></button></li>
-<li><button type="button" data-n="nathantiny2"><span class="text"><span class="emote" data-e="nathanTiny2"></span></span><span class="name">nathanTiny2</span></button></li>
-<li><button type="button" data-n="nathanw"><span class="text"><span class="emote" data-e="nathanW"></span></span><span class="name">nathanW</span></button></li>
-<li><button type="button" data-n="nathanweeb"><span class="text"><span class="emote" data-e="nathanWeeb"></span></span><span class="name">nathanWeeb</span></button></li>
-<li><button type="button" data-n="nathanyee"><span class="text"><span class="emote" data-e="nathanYee"></span></span><span class="name">nathanYee</span></button></li>
-<li><button type="button" data-n="nicememe"><span class="text"><span class="emote" data-e="NiceMeMe"></span></span><span class="name">NiceMeMe</span></button></li>
-<li><button type="button" data-n="nobully"><span class="text"><span class="emote" data-e="NOBULLY"></span></span><span class="name">NOBULLY</span></button></li>
-<li><button type="button" data-n="nodders"><span class="text"><span class="emote" data-e="NODDERS"></span></span><span class="name">NODDERS</span></button></li>
-<li><button type="button" data-n="noooo"><span class="text"><span class="emote" data-e="NOOOO"></span></span><span class="name">NOOOO</span></button></li>
-<li><button type="button" data-n="nopers"><span class="text"><span class="emote" data-e="NOPERS"></span></span><span class="name">NOPERS</span></button></li>
-<li><button type="button" data-n="normgasm"><span class="text"><span class="emote" data-e="Normgasm"></span></span><span class="name">Normgasm</span></button></li>
-<li><button type="button" data-n="noshot"><span class="text"><span class="emote" data-e="NOSHOT"></span></span><span class="name">NOSHOT</span></button></li>
-<li><button type="button" data-n="notears"><span class="text"><span class="emote" data-e="NoTears"></span></span><span class="name">NoTears</span></button></li>
-<li><button type="button" data-n="nothanks"><span class="text"><span class="emote" data-e="NoThanks"></span></span><span class="name">NoThanks</span></button></li>
-<li><button type="button" data-n="nothingburger"><span class="text"><span class="emote" data-e="NOTHINGBURGER"></span></span><span class="name">NOTHINGBURGER</span></button></li>
-<li><button type="button" data-n="notmytempo"><span class="text"><span class="emote" data-e="NOTMYTEMPO"></span></span><span class="name">NOTMYTEMPO</span></button></li>
-<li><button type="button" data-n="nowwhat"><span class="text"><span class="emote" data-e="NOWWHAT"></span></span><span class="name">NOWWHAT</span></button></li>
-<li><button type="button" data-n="objection"><span class="text"><span class="emote" data-e="OBJECTION"></span></span><span class="name">OBJECTION</span></button></li>
-<li><button type="button" data-n="ohbrother"><span class="text"><span class="emote" data-e="OhBrother"></span></span><span class="name">OhBrother</span></button></li>
-<li><button type="button" data-n="ohkrappa"><span class="text"><span class="emote" data-e="OhKrappa"></span></span><span class="name">OhKrappa</span></button></li>
-<li><button type="button" data-n="ohmydog"><span class="text"><span class="emote" data-e="OhMyDog"></span></span><span class="name">OhMyDog</span></button></li>
-<li><button type="button" data-n="ohno"><span class="text"><span class="emote" data-e="OhNo"></span></span><span class="name">OhNo</span></button></li>
-<li><button type="button" data-n="okaygebusiness"><span class="text"><span class="emote" data-e="OkaygeBusiness"></span></span><span class="name">OkaygeBusiness</span></button></li>
-<li><button type="button" data-n="omegalul"><span class="text"><span class="emote" data-e="OMEGALUL"></span></span><span class="name">OMEGALUL</span></button></li>
-<li><button type="button" data-n="omgbruh"><span class="text"><span class="emote" data-e="omgBruh"></span></span><span class="name">omgBruh</span></button></li>
-<li><button type="button" data-n="oneguy"><span class="text"><span class="emote" data-e="OneGuy"></span></span><span class="name">OneGuy</span></button></li>
-<li><button type="button" data-n="oooo"><span class="text"><span class="emote" data-e="OOOO"></span></span><span class="name">OOOO</span></button></li>
-<li><button type="button" data-n="overrustle"><span class="text"><span class="emote" data-e="OverRustle"></span></span><span class="name">OverRustle</span></button></li>
-<li><button type="button" data-n="painstiny"><span class="text"><span class="emote" data-e="PAINSTINY"></span></span><span class="name">PAINSTINY</span></button></li>
-<li><button type="button" data-n="pardner"><span class="text"><span class="emote" data-e="PARDNER"></span></span><span class="name">PARDNER</span></button></li>
-<li><button type="button" data-n="peekstiny"><span class="text"><span class="emote" data-e="PEEKSTINY"></span></span><span class="name">PEEKSTINY</span></button></li>
-<li><button type="button" data-n="peepohug"><span class="text"><span class="emote" data-e="peepoHug"></span></span><span class="name">peepoHug</span></button></li>
-<li><button type="button" data-n="peeporiot"><span class="text"><span class="emote" data-e="peepoRiot"></span></span><span class="name">peepoRiot</span></button></li>
-<li><button type="button" data-n="peeposhy"><span class="text"><span class="emote" data-e="peepoShy"></span></span><span class="name">peepoShy</span></button></li>
-<li><button type="button" data-n="pepe"><span class="text"><span class="emote" data-e="PEPE"></span></span><span class="name">PEPE</span></button></li>
-<li><button type="button" data-n="pepegacredit"><span class="text"><span class="emote" data-e="PepegaCredit"></span></span><span class="name">PepegaCredit</span></button></li>
-<li><button type="button" data-n="pepehands"><span class="text"><span class="emote" data-e="PepeHands"></span></span><span class="name">PepeHands</span></button></li>
-<li><button type="button" data-n="pepejam"><span class="text"><span class="emote" data-e="pepeJAM"></span></span><span class="name">pepeJAM</span></button></li>
-<li><button type="button" data-n="pepelaugh"><span class="text"><span class="emote" data-e="PepeLaugh"></span></span><span class="name">PepeLaugh</span></button></li>
-<li><button type="button" data-n="pepemods"><span class="text"><span class="emote" data-e="pepeMODS"></span></span><span class="name">pepeMODS</span></button></li>
-<li><button type="button" data-n="pepesmug"><span class="text"><span class="emote" data-e="pepeSmug"></span></span><span class="name">pepeSmug</span></button></li>
-<li><button type="button" data-n="pepesteer"><span class="text"><span class="emote" data-e="PepeSteer"></span></span><span class="name">PepeSteer</span></button></li>
-<li><button type="button" data-n="pepew"><span class="text"><span class="emote" data-e="pepeW"></span></span><span class="name">pepeW</span></button></li>
-<li><button type="button" data-n="pepocomfy"><span class="text"><span class="emote" data-e="pepoComfy"></span></span><span class="name">pepoComfy</span></button></li>
-<li><button type="button" data-n="pepog"><span class="text"><span class="emote" data-e="PepoG"></span></span><span class="name">PepoG</span></button></li>
-<li><button type="button" data-n="pepok"><span class="text"><span class="emote" data-e="PepOk"></span></span><span class="name">PepOk</span></button></li>
-<li><button type="button" data-n="pepopunch"><span class="text"><span class="emote" data-e="PepoPunch"></span></span><span class="name">PepoPunch</span></button></li>
-<li><button type="button" data-n="pepothink"><span class="text"><span class="emote" data-e="PepoThink"></span></span><span class="name">PepoThink</span></button></li>
-<li><button type="button" data-n="pepoturkey"><span class="text"><span class="emote" data-e="PepoTurkey"></span></span><span class="name">PepoTurkey</span></button></li>
-<li><button type="button" data-n="pepoturtle"><span class="text"><span class="emote" data-e="PepoTurtle"></span></span><span class="name">PepoTurtle</span></button></li>
-<li><button type="button" data-n="pepowant"><span class="text"><span class="emote" data-e="PepoWant"></span></span><span class="name">PepoWant</span></button></li>
-<li><button type="button" data-n="pog"><span class="text"><span class="emote" data-e="Pog"></span></span><span class="name">Pog</span></button></li>
-<li><button type="button" data-n="poggers"><span class="text"><span class="emote" data-e="POGGERS"></span></span><span class="name">POGGERS</span></button></li>
-<li><button type="button" data-n="pointless"><span class="text"><span class="emote" data-e="Pointless"></span></span><span class="name">Pointless</span></button></li>
-<li><button type="button" data-n="pootube"><span class="text"><span class="emote" data-e="POOTUBE"></span></span><span class="name">POOTUBE</span></button></li>
-<li><button type="button" data-n="poppers"><span class="text"><span class="emote" data-e="POPPERS"></span></span><span class="name">POPPERS</span></button></li>
-<li><button type="button" data-n="poropls"><span class="text"><span class="emote" data-e="PoroPls"></span></span><span class="name">PoroPls</span></button></li>
-<li><button type="button" data-n="potato"><span class="text"><span class="emote" data-e="POTATO"></span></span><span class="name">POTATO</span></button></li>
-<li><button type="button" data-n="ragebait"><span class="text"><span class="emote" data-e="RAGEBAIT"></span></span><span class="name">RAGEBAIT</span></button></li>
-<li><button type="button" data-n="rainbowpls"><span class="text"><span class="emote" data-e="RainbowPls"></span></span><span class="name">RainbowPls</span></button></li>
-<li><button type="button" data-n="rapthis"><span class="text"><span class="emote" data-e="RapThis"></span></span><span class="name">RapThis</span></button></li>
-<li><button type="button" data-n="ratted"><span class="text"><span class="emote" data-e="RATTED"></span></span><span class="name">RATTED</span></button></li>
-<li><button type="button" data-n="ravedoge"><span class="text"><span class="emote" data-e="RaveDoge"></span></span><span class="name">RaveDoge</span></button></li>
-<li><button type="button" data-n="ree"><span class="text"><span class="emote" data-e="REE"></span></span><span class="name">REE</span></button></li>
-<li><button type="button" data-n="rightthere"><span class="text"><span class="emote" data-e="RightThere"></span></span><span class="name">RightThere</span></button></li>
-<li><button type="button" data-n="ripbozo"><span class="text"><span class="emote" data-e="RIPBOZO"></span></span><span class="name">RIPBOZO</span></button></li>
-<li><button type="button" data-n="salute"><span class="text"><span class="emote" data-e="SALUTE"></span></span><span class="name">SALUTE</span></button></li>
-<li><button type="button" data-n="scheming"><span class="text"><span class="emote" data-e="SCHEMING"></span></span><span class="name">SCHEMING</span></button></li>
-<li><button type="button" data-n="schizo"><span class="text"><span class="emote" data-e="SCHIZO"></span></span><span class="name">SCHIZO</span></button></li>
-<li><button type="button" data-n="shockstiny"><span class="text"><span class="emote" data-e="SHOCKSTINY"></span></span><span class="name">SHOCKSTINY</span></button></li>
-<li><button type="button" data-n="shrimpleas"><span class="text"><span class="emote" data-e="ShrimpleAs"></span></span><span class="name">ShrimpleAs</span></button></li>
-<li><button type="button" data-n="shroomstiny"><span class="text"><span class="emote" data-e="SHROOMSTINY"></span></span><span class="name">SHROOMSTINY</span></button></li>
-<li><button type="button" data-n="shrugstiny"><span class="text"><span class="emote" data-e="SHRUGSTINY"></span></span><span class="name">SHRUGSTINY</span></button></li>
-<li><button type="button" data-n="sicko"><span class="text"><span class="emote" data-e="SICKO"></span></span><span class="name">SICKO</span></button></li>
-<li><button type="button" data-n="sideeye"><span class="text"><span class="emote" data-e="SideEye"></span></span><span class="name">SideEye</span></button></li>
-<li><button type="button" data-n="sippy"><span class="text"><span class="emote" data-e="Sippy"></span></span><span class="name">Sippy</span></button></li>
-<li><button type="button" data-n="skip"><span class="text"><span class="emote" data-e="Skip"></span></span><span class="name">Skip</span></button></li>
-<li><button type="button" data-n="sleepstiny"><span class="text"><span class="emote" data-e="SLEEPSTINY"></span></span><span class="name">SLEEPSTINY</span></button></li>
-<li><button type="button" data-n="slugstiny"><span class="text"><span class="emote" data-e="SLUGSTINY"></span></span><span class="name">SLUGSTINY</span></button></li>
-<li><button type="button" data-n="slumlord"><span class="text"><span class="emote" data-e="Slumlord"></span></span><span class="name">Slumlord</span></button></li>
-<li><button type="button" data-n="smadge"><span class="text"><span class="emote" data-e="Smadge"></span></span><span class="name">Smadge</span></button></li>
-<li><button type="button" data-n="smashit"><span class="text"><span class="emote" data-e="SMASHit"></span></span><span class="name">SMASHit</span></button></li>
-<li><button type="button" data-n="smolguh"><span class="text"><span class="emote" data-e="smolguh"></span></span><span class="name">smolguh</span></button></li>
-<li><button type="button" data-n="snap"><span class="text"><span class="emote" data-e="SNAP"></span></span><span class="name">SNAP</span></button></li>
-<li><button type="button" data-n="snarkman"><span class="text"><span class="emote" data-e="SNARKMAN"></span></span><span class="name">SNARKMAN</span></button></li>
-<li><button type="button" data-n="sniffa"><span class="text"><span class="emote" data-e="SNIFFA"></span></span><span class="name">SNIFFA</span></button></li>
-<li><button type="button" data-n="sodoge"><span class="text"><span class="emote" data-e="SoDoge"></span></span><span class="name">SoDoge</span></button></li>
-<li><button type="button" data-n="sotriggered"><span class="text"><span class="emote" data-e="SOTRIGGERED"></span></span><span class="name">SOTRIGGERED</span></button></li>
-<li><button type="button" data-n="soy"><span class="text"><span class="emote" data-e="SOY"></span></span><span class="name">SOY</span></button></li>
-<li><button type="button" data-n="soypoint"><span class="text"><span class="emote" data-e="SoyPoint"></span></span><span class="name">SoyPoint</span></button></li>
-<li><button type="button" data-n="speedlaugh"><span class="text"><span class="emote" data-e="SpeedLaugh"></span></span><span class="name">SpeedLaugh</span></button></li>
-<li><button type="button" data-n="spookerz"><span class="text"><span class="emote" data-e="SpookerZ"></span></span><span class="name">SpookerZ</span></button></li>
-<li><button type="button" data-n="stare"><span class="text"><span class="emote" data-e="Stare"></span></span><span class="name">Stare</span></button></li>
-<li><button type="button" data-n="surprise"><span class="text"><span class="emote" data-e="SURPRISE"></span></span><span class="name">SURPRISE</span></button></li>
-<li><button type="button" data-n="susge"><span class="text"><span class="emote" data-e="Susge"></span></span><span class="name">Susge</span></button></li>
-<li><button type="button" data-n="sweatstiny"><span class="text"><span class="emote" data-e="SWEATSTINY"></span></span><span class="name">SWEATSTINY</span></button></li>
-<li><button type="button" data-n="sweeping"><span class="text"><span class="emote" data-e="SWEEPING"></span></span><span class="name">SWEEPING</span></button></li>
-<li><button type="button" data-n="teatime"><span class="text"><span class="emote" data-e="TeaTime"></span></span><span class="name">TeaTime</span></button></li>
-<li><button type="button" data-n="teddyee"><span class="text"><span class="emote" data-e="TeddYEE"></span></span><span class="name">TeddYEE</span></button></li>
-<li><button type="button" data-n="teddypepe"><span class="text"><span class="emote" data-e="TeddyPepe"></span></span><span class="name">TeddyPepe</span></button></li>
-<li><button type="button" data-n="temmiedank"><span class="text"><span class="emote" data-e="temmieDank"></span></span><span class="name">temmieDank</span></button></li>
-<li><button type="button" data-n="tf"><span class="text"><span class="emote" data-e="TF"></span></span><span class="name">TF</span></button></li>
-<li><button type="button" data-n="thatninja"><span class="text"><span class="emote" data-e="THATNINJA"></span></span><span class="name">THATNINJA</span></button></li>
-<li><button type="button" data-n="thisisfine"><span class="text"><span class="emote" data-e="ThisIsFine"></span></span><span class="name">ThisIsFine</span></button></li>
-<li><button type="button" data-n="tinying"><span class="text"><span class="emote" data-e="TINYING"></span></span><span class="name">TINYING</span></button></li>
-<li><button type="button" data-n="tinysuffer"><span class="text"><span class="emote" data-e="tinySuffer"></span></span><span class="name">tinySuffer</span></button></li>
-<li><button type="button" data-n="tinywoah"><span class="text"><span class="emote" data-e="tinyWoah"></span></span><span class="name">tinyWoah</span></button></li>
-<li><button type="button" data-n="tonyw"><span class="text"><span class="emote" data-e="tonyW"></span></span><span class="name">tonyW</span></button></li>
-<li><button type="button" data-n="triad"><span class="text"><span class="emote" data-e="TRIAD"></span></span><span class="name">TRIAD</span></button></li>
-<li><button type="button" data-n="triharder"><span class="text"><span class="emote" data-e="triHarder"></span></span><span class="name">triHarder</span></button></li>
-<li><button type="button" data-n="truelove"><span class="text"><span class="emote" data-e="TRUELOVE"></span></span><span class="name">TRUELOVE</span></button></li>
-<li><button type="button" data-n="trumped"><span class="text"><span class="emote" data-e="TRUMPED"></span></span><span class="name">TRUMPED</span></button></li>
-<li><button type="button" data-n="truthed"><span class="text"><span class="emote" data-e="TRUTHED"></span></span><span class="name">TRUTHED</span></button></li>
-<li><button type="button" data-n="uwotm8"><span class="text"><span class="emote" data-e="UWOTM8"></span></span><span class="name">UWOTM8</span></button></li>
-<li><button type="button" data-n="verypog"><span class="text"><span class="emote" data-e="VeryPog"></span></span><span class="name">VeryPog</span></button></li>
-<li><button type="button" data-n="videogames"><span class="text"><span class="emote" data-e="VIDEOGAMES"></span></span><span class="name">VIDEOGAMES</span></button></li>
-<li><button type="button" data-n="waow"><span class="text"><span class="emote" data-e="WAOW"></span></span><span class="name">WAOW</span></button></li>
-<li><button type="button" data-n="warmwaterport"><span class="text"><span class="emote" data-e="WarmWaterPort"></span></span><span class="name">WarmWaterPort</span></button></li>
-<li><button type="button" data-n="wcat"><span class="text"><span class="emote" data-e="wcat"></span></span><span class="name">wcat</span></button></li>
-<li><button type="button" data-n="weewoo"><span class="text"><span class="emote" data-e="WEEWOO"></span></span><span class="name">WEEWOO</span></button></li>
-<li><button type="button" data-n="weow"><span class="text"><span class="emote" data-e="WEOW"></span></span><span class="name">WEOW</span></button></li>
-<li><button type="button" data-n="whaaaat"><span class="text"><span class="emote" data-e="WHAAAAT"></span></span><span class="name">WHAAAAT</span></button></li>
-<li><button type="button" data-n="whispering"><span class="text"><span class="emote" data-e="WHISPERING"></span></span><span class="name">WHISPERING</span></button></li>
-<li><button type="button" data-n="whoahdude"><span class="text"><span class="emote" data-e="WhoahDude"></span></span><span class="name">WhoahDude</span></button></li>
-<li><button type="button" data-n="wicked"><span class="text"><span class="emote" data-e="WICKED"></span></span><span class="name">WICKED</span></button></li>
-<li><button type="button" data-n="widepeepohappy"><span class="text"><span class="emote" data-e="widepeepoHappy"></span></span><span class="name">widepeepoHappy</span></button></li>
-<li><button type="button" data-n="woof"><span class="text"><span class="emote" data-e="WOOF"></span></span><span class="name">WOOF</span></button></li>
-<li><button type="button" data-n="wooyeah"><span class="text"><span class="emote" data-e="WooYeah"></span></span><span class="name">WooYeah</span></button></li>
-<li><button type="button" data-n="worth"><span class="text"><span class="emote" data-e="WORTH"></span></span><span class="name">WORTH</span></button></li>
-<li><button type="button" data-n="wowee"><span class="text"><span class="emote" data-e="Wowee"></span></span><span class="name">Wowee</span></button></li>
-<li><button type="button" data-n="wwwwaiting"><span class="text"><span class="emote" data-e="WWWWaiting"></span></span><span class="name">WWWWaiting</span></button></li>
-<li><button type="button" data-n="yam"><span class="text"><span class="emote" data-e="YAM"></span></span><span class="name">YAM</span></button></li>
-<li><button type="button" data-n="yap"><span class="text"><span class="emote" data-e="YAP"></span></span><span class="name">YAP</span></button></li>
-<li><button type="button" data-n="yee"><span class="text"><span class="emote" data-e="YEE"></span></span><span class="name">YEE</span></button></li>
-<li><button type="button" data-n="yeehaw"><span class="text"><span class="emote" data-e="YEEHAW"></span></span><span class="name">YEEHAW</span></button></li>
-<li><button type="button" data-n="yeelaugh"><span class="text"><span class="emote" data-e="YeeLaugh"></span></span><span class="name">YeeLaugh</span></button></li>
-<li><button type="button" data-n="yeemods"><span class="text"><span class="emote" data-e="YeeMODS"></span></span><span class="name">YeeMODS</span></button></li>
-<li><button type="button" data-n="yeesmug"><span class="text"><span class="emote" data-e="YeeSmug"></span></span><span class="name">YeeSmug</span></button></li>
-<li><button type="button" data-n="yeshoney"><span class="text"><span class="emote" data-e="YesHoney"></span></span><span class="name">YesHoney</span></button></li>
-<li><button type="button" data-n="yikestiny"><span class="text"><span class="emote" data-e="YIKESTINY"></span></span><span class="name">YIKESTINY</span></button></li>
-<li><button type="button" data-n="yoda1"><span class="text"><span class="emote" data-e="Yoda1"></span></span><span class="name">Yoda1</span></button></li>
-<li><button type="button" data-n="youwouldntgetit"><span class="text"><span class="emote" data-e="YouWouldntGetIt"></span></span><span class="name">YouWouldntGetIt</span></button></li>
-<li><button type="button" data-n="zoomer"><span class="text"><span class="emote" data-e="ZOOMER"></span></span><span class="name">ZOOMER</span></button></li>
-<li><button type="button" data-n="zoomersippy"><span class="text"><span class="emote" data-e="ZoomerSippy"></span></span><span class="name">ZoomerSippy</span></button></li>
+<li><button type="button" data-n="abathur" data-d="2267.46"><span class="text"><span class="emote" data-e="Abathur"></span></span><span class="name">Abathur</span></button></li>
+<li><button type="button" data-n="abaw" data-d="1521.38"><span class="text"><span class="emote" data-e="AbaW"></span></span><span class="name">AbaW</span></button></li>
+<li><button type="button" data-n="ackshually" data-d="1082.01"><span class="text"><span class="emote" data-e="ACKSHUALLY"></span></span><span class="name">ACKSHUALLY</span></button></li>
+<li><button type="button" data-n="aitherwave" data-d="17.17"><span class="text"><span class="emote" data-e="AitherWave"></span></span><span class="name">AitherWave</span></button></li>
+<li><button type="button" data-n="alarma" data-d="347.34"><span class="text"><span class="emote" data-e="ALARMA"></span></span><span class="name">ALARMA</span></button></li>
+<li><button type="button" data-n="alienpls" data-d="236.62"><span class="text"><span class="emote" data-e="AlienPls"></span></span><span class="name">AlienPls</span></button></li>
+<li><button type="button" data-n="alo" data-d="873.75"><span class="text"><span class="emote" data-e="ALO"></span></span><span class="name">ALO</span></button></li>
+<li><button type="button" data-n="amazin" data-d="2267.46"><span class="text"><span class="emote" data-e="AMAZIN"></span></span><span class="name">AMAZIN</span></button></li>
+<li><button type="button" data-n="amogus" data-d="912.94"><span class="text"><span class="emote" data-e="AMOGUS"></span></span><span class="name">AMOGUS</span></button></li>
+<li><button type="button" data-n="angelthump" data-d="2267.46"><span class="text"><span class="emote" data-e="AngelThump"></span></span><span class="name">AngelThump</span></button></li>
+<li><button type="button" data-n="apehands" data-d="1954.69"><span class="text"><span class="emote" data-e="ApeHands"></span></span><span class="name">ApeHands</span></button></li>
+<li><button type="button" data-n="arrive" data-d="771.71"><span class="text"><span class="emote" data-e="ARRIVE"></span></span><span class="name">ARRIVE</span></button></li>
+<li><button type="button" data-n="askers" data-d="1954.69"><span class="text"><span class="emote" data-e="Askers"></span></span><span class="name">Askers</span></button></li>
+<li><button type="button" data-n="aslan" data-d="2267.46"><span class="text"><span class="emote" data-e="ASLAN"></span></span><span class="name">ASLAN</span></button></li>
+<li><button type="button" data-n="aware" data-d="1357.96"><span class="text"><span class="emote" data-e="Aware"></span></span><span class="name">Aware</span></button></li>
+<li><button type="button" data-n="awawa" data-d="822.02"><span class="text"><span class="emote" data-e="AWAWA"></span></span><span class="name">AWAWA</span></button></li>
+<li><button type="button" data-n="awshoot" data-d="790.17"><span class="text"><span class="emote" data-e="AwShoot"></span></span><span class="name">AwShoot</span></button></li>
+<li><button type="button" data-n="ayaya" data-d="2267.46"><span class="text"><span class="emote" data-e="AYAYA"></span></span><span class="name">AYAYA</span></button></li>
+<li><button type="button" data-n="ayyylmao" data-d="2267.46"><span class="text"><span class="emote" data-e="AYYYLMAO"></span></span><span class="name">AYYYLMAO</span></button></li>
+<li><button type="button" data-n="basedgod" data-d="2267.46"><span class="text"><span class="emote" data-e="BasedGod"></span></span><span class="name">BasedGod</span></button></li>
+<li><button type="button" data-n="basedwatm8" data-d="2267.46"><span class="text"><span class="emote" data-e="BasedWatM8"></span></span><span class="name">BasedWatM8</span></button></li>
+<li><button type="button" data-n="bearsleep" data-d="900.68"><span class="text"><span class="emote" data-e="BEARSLEEP"></span></span><span class="name">BEARSLEEP</span></button></li>
+<li><button type="button" data-n="bern" data-d="2267.46"><span class="text"><span class="emote" data-e="BERN"></span></span><span class="name">BERN</span></button></li>
+<li><button type="button" data-n="biblethump" data-d="2267.46"><span class="text"><span class="emote" data-e="BibleThump"></span></span><span class="name">BibleThump</span></button></li>
+<li><button type="button" data-n="bingqilin" data-d="1832.44"><span class="text"><span class="emote" data-e="BINGQILIN"></span></span><span class="name">BINGQILIN</span></button></li>
+<li><button type="button" data-n="blackguylaptop" data-d="639.09"><span class="text"><span class="emote" data-e="BlackGuyLaptop"></span></span><span class="name">BlackGuyLaptop</span></button></li>
+<li><button type="button" data-n="blade" data-d="2267.46"><span class="text"><span class="emote" data-e="BLADE"></span></span><span class="name">BLADE</span></button></li>
+<li><button type="button" data-n="blesstiny" data-d="2267.46"><span class="text"><span class="emote" data-e="BLESSTINY"></span></span><span class="name">BLESSTINY</span></button></li>
+<li><button type="button" data-n="blicky" data-d="401.67"><span class="text"><span class="emote" data-e="BLICKY"></span></span><span class="name">BLICKY</span></button></li>
+<li><button type="button" data-n="blubstiny" data-d="2267.46"><span class="text"><span class="emote" data-e="BLUBSTINY"></span></span><span class="name">BLUBSTINY</span></button></li>
+<li><button type="button" data-n="bluewave" data-d="75.86"><span class="text"><span class="emote" data-e="BlueWave"></span></span><span class="name">BlueWave</span></button></li>
+<li><button type="button" data-n="bogged" data-d="2267.46"><span class="text"><span class="emote" data-e="BOGGED"></span></span><span class="name">BOGGED</span></button></li>
+<li><button type="button" data-n="bonk" data-d="914.49"><span class="text"><span class="emote" data-e="BONK"></span></span><span class="name">BONK</span></button></li>
+<li><button type="button" data-n="boomer" data-d="2267.46"><span class="text"><span class="emote" data-e="BOOMER"></span></span><span class="name">BOOMER</span></button></li>
+<li><button type="button" data-n="boomersippy" data-d="2216.15"><span class="text"><span class="emote" data-e="BoomerSippy"></span></span><span class="name">BoomerSippy</span></button></li>
+<li><button type="button" data-n="buddy-nutcheck" data-d="273.26"><span class="text"><span class="emote" data-e="buddy-nutcheck"></span></span><span class="name">buddy-nutcheck</span></button></li>
+<li><button type="button" data-n="buttstiny" data-d="370.79"><span class="text"><span class="emote" data-e="BUTTSTINY"></span></span><span class="name">BUTTSTINY</span></button></li>
+<li><button type="button" data-n="cabge" data-d="653.11"><span class="text"><span class="emote" data-e="Cabge"></span></span><span class="name">Cabge</span></button></li>
+<li><button type="button" data-n="camoningerland" data-d="178.29"><span class="text"><span class="emote" data-e="CamOnIngerland"></span></span><span class="name">CamOnIngerland</span></button></li>
+<li><button type="button" data-n="catjam" data-d="1954.69"><span class="text"><span class="emote" data-e="catJAM"></span></span><span class="name">catJAM</span></button></li>
+<li><button type="button" data-n="caught" data-d="900.16"><span class="text"><span class="emote" data-e="CAUGHT"></span></span><span class="name">CAUGHT</span></button></li>
+<li><button type="button" data-n="chatting" data-d="1336.95"><span class="text"><span class="emote" data-e="Chatting"></span></span><span class="name">Chatting</span></button></li>
+<li><button type="button" data-n="checkem" data-d="638.08"><span class="text"><span class="emote" data-e="CheckEm"></span></span><span class="name">CheckEm</span></button></li>
+<li><button type="button" data-n="cheerstiny" data-d="640.67"><span class="text"><span class="emote" data-e="CHEERSTINY"></span></span><span class="name">CHEERSTINY</span></button></li>
+<li><button type="button" data-n="chibidesti" data-d="2267.46"><span class="text"><span class="emote" data-e="ChibiDesti"></span></span><span class="name">ChibiDesti</span></button></li>
+<li><button type="button" data-n="chills" data-d="760.81"><span class="text"><span class="emote" data-e="CHILLS"></span></span><span class="name">CHILLS</span></button></li>
+<li><button type="button" data-n="chokedank" data-d="477.69"><span class="text"><span class="emote" data-e="ChokeDank"></span></span><span class="name">ChokeDank</span></button></li>
+<li><button type="button" data-n="chud" data-d="639.71"><span class="text"><span class="emote" data-e="Chud"></span></span><span class="name">Chud</span></button></li>
+<li><button type="button" data-n="cinema" data-d="942.21"><span class="text"><span class="emote" data-e="CINEMA"></span></span><span class="name">CINEMA</span></button></li>
+<li><button type="button" data-n="clap" data-d="1954.69"><span class="text"><span class="emote" data-e="Clap"></span></span><span class="name">Clap</span></button></li>
+<li><button type="button" data-n="classic" data-d="426.02"><span class="text"><span class="emote" data-e="Classic"></span></span><span class="name">Classic</span></button></li>
+<li><button type="button" data-n="clueless" data-d="1349.91"><span class="text"><span class="emote" data-e="Clueless"></span></span><span class="name">Clueless</span></button></li>
+<li><button type="button" data-n="coggers" data-d="2267.46"><span class="text"><span class="emote" data-e="COGGERS"></span></span><span class="name">COGGERS</span></button></li>
+<li><button type="button" data-n="cokejaw" data-d="554.55"><span class="text"><span class="emote" data-e="COKEJAW"></span></span><span class="name">COKEJAW</span></button></li>
+<li><button type="button" data-n="comfybuddy" data-d="198.39"><span class="text"><span class="emote" data-e="ComfyBuddy"></span></span><span class="name">ComfyBuddy</span></button></li>
+<li><button type="button" data-n="comfycat" data-d="1208.07"><span class="text"><span class="emote" data-e="ComfyCat"></span></span><span class="name">ComfyCat</span></button></li>
+<li><button type="button" data-n="comfyee" data-d="1607.72"><span class="text"><span class="emote" data-e="ComfYEE"></span></span><span class="name">ComfYEE</span></button></li>
+<li><button type="button" data-n="comfyferret" data-d="1525.13"><span class="text"><span class="emote" data-e="ComfyFerret"></span></span><span class="name">ComfyFerret</span></button></li>
+<li><button type="button" data-n="commmmfy" data-d="1568.21"><span class="text"><span class="emote" data-e="coMMMMfy"></span></span><span class="name">coMMMMfy</span></button></li>
+<li><button type="button" data-n="concerned" data-d="821.96"><span class="text"><span class="emote" data-e="Concerned"></span></span><span class="name">Concerned</span></button></li>
+<li><button type="button" data-n="cooked" data-d="573.61"><span class="text"><span class="emote" data-e="Cooked"></span></span><span class="name">Cooked</span></button></li>
+<li><button type="button" data-n="coomer" data-d="2266.78"><span class="text"><span class="emote" data-e="COOMER"></span></span><span class="name">COOMER</span></button></li>
+<li><button type="button" data-n="copium" data-d="1954.69"><span class="text"><span class="emote" data-e="COPIUM"></span></span><span class="name">COPIUM</span></button></li>
+<li><button type="button" data-n="cornpop" data-d="917.18"><span class="text"><span class="emote" data-e="CORNPOP"></span></span><span class="name">CORNPOP</span></button></li>
+<li><button type="button" data-n="cropstiny" data-d="2267.46"><span class="text"><span class="emote" data-e="CROPSTINY"></span></span><span class="name">CROPSTINY</span></button></li>
+<li><button type="button" data-n="cuckcrab" data-d="1954.69"><span class="text"><span class="emote" data-e="CuckCrab"></span></span><span class="name">CuckCrab</span></button></li>
+<li><button type="button" data-n="cucked" data-d="49.9"><span class="text"><span class="emote" data-e="Cucked"></span></span><span class="name">Cucked</span></button></li>
+<li><button type="button" data-n="cutestiny" data-d="2267.46"><span class="text"><span class="emote" data-e="CUTESTINY"></span></span><span class="name">CUTESTINY</span></button></li>
+<li><button type="button" data-n="cux" data-d="1954.69"><span class="text"><span class="emote" data-e="CUX"></span></span><span class="name">CUX</span></button></li>
+<li><button type="button" data-n="dafeels" data-d="2267.46"><span class="text"><span class="emote" data-e="DaFeels"></span></span><span class="name">DaFeels</span></button></li>
+<li><button type="button" data-n="dafuk" data-d="2267.46"><span class="text"><span class="emote" data-e="DAFUK"></span></span><span class="name">DAFUK</span></button></li>
+<li><button type="button" data-n="dancer" data-d="42.88"><span class="text"><span class="emote" data-e="Dancer"></span></span><span class="name">Dancer</span></button></li>
+<li><button type="button" data-n="dankmemes" data-d="2267.46"><span class="text"><span class="emote" data-e="DANKMEMES"></span></span><span class="name">DANKMEMES</span></button></li>
+<li><button type="button" data-n="dankwave" data-d="912.94"><span class="text"><span class="emote" data-e="DankWave"></span></span><span class="name">DankWave</span></button></li>
+<li><button type="button" data-n="dcolon" data-d="1954.69"><span class="text"><span class="emote" data-e="DCOLON"></span></span><span class="name">DCOLON</span></button></li>
+<li><button type="button" data-n="death" data-d="2267.46"><span class="text"><span class="emote" data-e="DEATH"></span></span><span class="name">DEATH</span></button></li>
+<li><button type="button" data-n="depresstiny" data-d="2267.46"><span class="text"><span class="emote" data-e="DEPRESSTINY"></span></span><span class="name">DEPRESSTINY</span></button></li>
+<li><button type="button" data-n="derpstiny" data-d="2267.46"><span class="text"><span class="emote" data-e="DERPSTINY"></span></span><span class="name">DERPSTINY</span></button></li>
+<li><button type="button" data-n="dggl" data-d="1954.69"><span class="text"><span class="emote" data-e="dggL"></span></span><span class="name">dggL</span></button></li>
+<li><button type="button" data-n="dinkdonk" data-d="943.86"><span class="text"><span class="emote" data-e="DinkDonk"></span></span><span class="name">DinkDonk</span></button></li>
+<li><button type="button" data-n="dinothanks" data-d="232.27"><span class="text"><span class="emote" data-e="diNoThanks"></span></span><span class="name">diNoThanks</span></button></li>
+<li><button type="button" data-n="dinoway" data-d="992.81"><span class="text"><span class="emote" data-e="diNOWAY"></span></span><span class="name">diNOWAY</span></button></li>
+<li><button type="button" data-n="disgustiny" data-d="2238.0"><span class="text"><span class="emote" data-e="DISGUSTINY"></span></span><span class="name">DISGUSTINY</span></button></li>
+<li><button type="button" data-n="ditchstiny" data-d="432.88"><span class="text"><span class="emote" data-e="DITCHSTINY"></span></span><span class="name">DITCHSTINY</span></button></li>
+<li><button type="button" data-n="donowall" data-d="551.03"><span class="text"><span class="emote" data-e="DonoWall"></span></span><span class="name">DonoWall</span></button></li>
+<li><button type="button" data-n="dontsayit" data-d="870.89"><span class="text"><span class="emote" data-e="DONTSAYIT"></span></span><span class="name">DONTSAYIT</span></button></li>
+<li><button type="button" data-n="doubt" data-d="912.98"><span class="text"><span class="emote" data-e="DOUBT"></span></span><span class="name">DOUBT</span></button></li>
+<li><button type="button" data-n="drama" data-d="30.02"><span class="text"><span class="emote" data-e="DRAMA"></span></span><span class="name">DRAMA</span></button></li>
+<li><button type="button" data-n="duckerz" data-d="2267.46"><span class="text"><span class="emote" data-e="DuckerZ"></span></span><span class="name">DuckerZ</span></button></li>
+<li><button type="button" data-n="durrstiny" data-d="2267.46"><span class="text"><span class="emote" data-e="DURRSTINY"></span></span><span class="name">DURRSTINY</span></button></li>
+<li><button type="button" data-n="eatfresh" data-d="459.05"><span class="text"><span class="emote" data-e="EatFresh"></span></span><span class="name">EatFresh</span></button></li>
+<li><button type="button" data-n="ech" data-d="1954.69"><span class="text"><span class="emote" data-e="ECH"></span></span><span class="name">ECH</span></button></li>
+<li><button type="button" data-n="evil" data-d="912.94"><span class="text"><span class="emote" data-e="EVIL"></span></span><span class="name">EVIL</span></button></li>
+<li><button type="button" data-n="feednathan" data-d="2267.46"><span class="text"><span class="emote" data-e="FeedNathan"></span></span><span class="name">FeedNathan</span></button></li>
+<li><button type="button" data-n="feelsbadman" data-d="2267.46"><span class="text"><span class="emote" data-e="FeelsBadMan"></span></span><span class="name">FeelsBadMan</span></button></li>
+<li><button type="button" data-n="feelsbirthdayman" data-d="1954.66"><span class="text"><span class="emote" data-e="FeelsBirthdayMan"></span></span><span class="name">FeelsBirthdayMan</span></button></li>
+<li><button type="button" data-n="feelsgimiman" data-d="1954.69"><span class="text"><span class="emote" data-e="FeelsGimiMan"></span></span><span class="name">FeelsGimiMan</span></button></li>
+<li><button type="button" data-n="feelsgoodman" data-d="2267.46"><span class="text"><span class="emote" data-e="FeelsGoodMan"></span></span><span class="name">FeelsGoodMan</span></button></li>
+<li><button type="button" data-n="feelsokayman" data-d="2267.46"><span class="text"><span class="emote" data-e="FeelsOkayMan"></span></span><span class="name">FeelsOkayMan</span></button></li>
+<li><button type="button" data-n="feelsorbman" data-d="213.94"><span class="text"><span class="emote" data-e="FeelsOrbMan"></span></span><span class="name">FeelsOrbMan</span></button></li>
+<li><button type="button" data-n="feelspeekman" data-d="2267.46"><span class="text"><span class="emote" data-e="FeelsPeekMan"></span></span><span class="name">FeelsPeekMan</span></button></li>
+<li><button type="button" data-n="feelsstrongman" data-d="1954.69"><span class="text"><span class="emote" data-e="FeelsStrongMan"></span></span><span class="name">FeelsStrongMan</span></button></li>
+<li><button type="button" data-n="feelsweirdman" data-d="2267.46"><span class="text"><span class="emote" data-e="FeelsWeirdMan"></span></span><span class="name">FeelsWeirdMan</span></button></li>
+<li><button type="button" data-n="fellforitagain" data-d="516.5"><span class="text"><span class="emote" data-e="FellForItAgain"></span></span><span class="name">FellForItAgain</span></button></li>
+<li><button type="button" data-n="ferretlol" data-d="2267.46"><span class="text"><span class="emote" data-e="FerretLOL"></span></span><span class="name">FerretLOL</span></button></li>
+<li><button type="button" data-n="fishge" data-d="639.71"><span class="text"><span class="emote" data-e="Fishge"></span></span><span class="name">Fishge</span></button></li>
+<li><button type="button" data-n="fishies" data-d="1004.59"><span class="text"><span class="emote" data-e="FISHIES"></span></span><span class="name">FISHIES</span></button></li>
+<li><button type="button" data-n="fishshy" data-d="771.71"><span class="text"><span class="emote" data-e="FishShy"></span></span><span class="name">FishShy</span></button></li>
+<li><button type="button" data-n="fivehead" data-d="2267.46"><span class="text"><span class="emote" data-e="FiveHead"></span></span><span class="name">FiveHead</span></button></li>
+<li><button type="button" data-n="flawlessvictory" data-d="319.73"><span class="text"><span class="emote" data-e="FlawlessVictory"></span></span><span class="name">FlawlessVictory</span></button></li>
+<li><button type="button" data-n="flipmyburger" data-d="808.57"><span class="text"><span class="emote" data-e="FLIPMYBURGER"></span></span><span class="name">FLIPMYBURGER</span></button></li>
+<li><button type="button" data-n="foryou" data-d="2267.46"><span class="text"><span class="emote" data-e="ForYou"></span></span><span class="name">ForYou</span></button></li>
+<li><button type="button" data-n="fourhead" data-d="2267.46"><span class="text"><span class="emote" data-e="FourHead"></span></span><span class="name">FourHead</span></button></li>
+<li><button type="button" data-n="frankerz" data-d="2267.14"><span class="text"><span class="emote" data-e="FrankerZ"></span></span><span class="name">FrankerZ</span></button></li>
+<li><button type="button" data-n="fuckmychunguslife" data-d="9.16"><span class="text"><span class="emote" data-e="FuckMyChungusLife"></span></span><span class="name">FuckMyChungusLife</span></button></li>
+<li><button type="button" data-n="gachigasm" data-d="2267.46"><span class="text"><span class="emote" data-e="gachiGASM"></span></span><span class="name">gachiGASM</span></button></li>
+<li><button type="button" data-n="gaengstalked-in-your-attic-ohio-state-student-makes-thousands-a-month-as-a-gaming-streamer" data-d="273.84"><span class="text"><span class="emote" data-e="GAENGSTALKED-IN-YOUR-ATTIC-OHIO-STATE-STUDENT-MAKES-THOUSANDS-A-MONTH-AS-A-GAMING-STREAMER"></span></span><span class="name">GAENGSTALKED-IN-YOUR-ATTIC-OHIO-STATE-STUDENT-MAKES-THOUSANDS-A-MONTH-AS-A-GAMING-STREAMER</span></button></li>
+<li><button type="button" data-n="gagaga" data-d="638.08"><span class="text"><span class="emote" data-e="GAGAGA"></span></span><span class="name">GAGAGA</span></button></li>
+<li><button type="button" data-n="gamba" data-d="876.88"><span class="text"><span class="emote" data-e="GAMBA"></span></span><span class="name">GAMBA</span></button></li>
+<li><button type="button" data-n="gameofthrows" data-d="2267.46"><span class="text"><span class="emote" data-e="GameOfThrows"></span></span><span class="name">GameOfThrows</span></button></li>
+<li><button type="button" data-n="gatopls" data-d="566.53"><span class="text"><span class="emote" data-e="GatoPls"></span></span><span class="name">GatoPls</span></button></li>
+<li><button type="button" data-n="gigachad" data-d="1832.44"><span class="text"><span class="emote" data-e="GIGACHAD"></span></span><span class="name">GIGACHAD</span></button></li>
+<li><button type="button" data-n="glizzy" data-d="461.57"><span class="text"><span class="emote" data-e="GLIZZY"></span></span><span class="name">GLIZZY</span></button></li>
+<li><button type="button" data-n="glorp" data-d="568.97"><span class="text"><span class="emote" data-e="glorp"></span></span><span class="name">glorp</span></button></li>
+<li><button type="button" data-n="godstiny" data-d="2267.46"><span class="text"><span class="emote" data-e="GODSTINY"></span></span><span class="name">GODSTINY</span></button></li>
+<li><button type="button" data-n="grug" data-d="2267.46"><span class="text"><span class="emote" data-e="GRUG"></span></span><span class="name">GRUG</span></button></li>
+<li><button type="button" data-n="gsn" data-d="188.07"><span class="text"><span class="emote" data-e="GSN"></span></span><span class="name">GSN</span></button></li>
+<li><button type="button" data-n="guh" data-d="640.62"><span class="text"><span class="emote" data-e="guh"></span></span><span class="name">guh</span></button></li>
+<li><button type="button" data-n="hackerman" data-d="2267.46"><span class="text"><span class="emote" data-e="HACKERMAN"></span></span><span class="name">HACKERMAN</span></button></li>
+<li><button type="button" data-n="hahaa" data-d="2267.46"><span class="text"><span class="emote" data-e="haHAA"></span></span><span class="name">haHAA</span></button></li>
+<li><button type="button" data-n="heimerdonger" data-d="2264.45"><span class="text"><span class="emote" data-e="HEIMERDONGER"></span></span><span class="name">HEIMERDONGER</span></button></li>
+<li><button type="button" data-n="hesright" data-d="913.89"><span class="text"><span class="emote" data-e="hesRight"></span></span><span class="name">hesRight</span></button></li>
+<li><button type="button" data-n="hhhehhehe" data-d="2267.46"><span class="text"><span class="emote" data-e="hhhehhehe"></span></span><span class="name">hhhehhehe</span></button></li>
+<li><button type="button" data-n="hmm" data-d="822.05"><span class="text"><span class="emote" data-e="Hmm"></span></span><span class="name">Hmm</span></button></li>
+<li><button type="button" data-n="hmmstiny" data-d="2267.46"><span class="text"><span class="emote" data-e="HMMSTINY"></span></span><span class="name">HMMSTINY</span></button></li>
+<li><button type="button" data-n="hollow" data-d="816.65"><span class="text"><span class="emote" data-e="Hollow"></span></span><span class="name">Hollow</span></button></li>
+<li><button type="button" data-n="huh" data-d="1285.01"><span class="text"><span class="emote" data-e="HUH"></span></span><span class="name">HUH</span></button></li>
+<li><button type="button" data-n="ididntknowthat" data-d="639.02"><span class="text"><span class="emote" data-e="IDidntKnowThat"></span></span><span class="name">IDidntKnowThat</span></button></li>
+<li><button type="button" data-n="ikneel" data-d="822.02"><span class="text"><span class="emote" data-e="IKneel"></span></span><span class="name">IKneel</span></button></li>
+<li><button type="button" data-n="iknowwhatyouare" data-d="213.94"><span class="text"><span class="emote" data-e="IKnowWhatYouAre"></span></span><span class="name">IKnowWhatYouAre</span></button></li>
+<li><button type="button" data-n="imeannn" data-d="953.81"><span class="text"><span class="emote" data-e="IMEANNN"></span></span><span class="name">IMEANNN</span></button></li>
+<li><button type="button" data-n="impressed" data-d="563.09"><span class="text"><span class="emote" data-e="IMPRESSED"></span></span><span class="name">IMPRESSED</span></button></li>
+<li><button type="button" data-n="infestiny" data-d="2267.46"><span class="text"><span class="emote" data-e="INFESTINY"></span></span><span class="name">INFESTINY</span></button></li>
+<li><button type="button" data-n="inreallife" data-d="965.53"><span class="text"><span class="emote" data-e="INREALLIFE"></span></span><span class="name">INREALLIFE</span></button></li>
+<li><button type="button" data-n="itsbecauseyoureyelling" data-d="331.0"><span class="text"><span class="emote" data-e="ITSBECAUSEYOUREYELLING"></span></span><span class="name">ITSBECAUSEYOUREYELLING</span></button></li>
+<li><button type="button" data-n="itsfine" data-d="878.02"><span class="text"><span class="emote" data-e="ItsFine"></span></span><span class="name">ItsFine</span></button></li>
+<li><button type="button" data-n="jamstiny" data-d="2267.46"><span class="text"><span class="emote" data-e="JAMSTINY"></span></span><span class="name">JAMSTINY</span></button></li>
+<li><button type="button" data-n="jarvis" data-d="565.14"><span class="text"><span class="emote" data-e="JARVIS"></span></span><span class="name">JARVIS</span></button></li>
+<li><button type="button" data-n="joever" data-d="917.18"><span class="text"><span class="emote" data-e="JOEVER"></span></span><span class="name">JOEVER</span></button></li>
+<li><button type="button" data-n="justcantproveityet" data-d="502.52"><span class="text"><span class="emote" data-e="JustCantProveItYet"></span></span><span class="name">JustCantProveItYet</span></button></li>
+<li><button type="button" data-n="kappa" data-d="2267.46"><span class="text"><span class="emote" data-e="Kappa"></span></span><span class="name">Kappa</span></button></li>
+<li><button type="button" data-n="kappaross" data-d="2264.71"><span class="text"><span class="emote" data-e="KappaRoss"></span></span><span class="name">KappaRoss</span></button></li>
+<li><button type="button" data-n="kek" data-d="821.99"><span class="text"><span class="emote" data-e="KEK"></span></span><span class="name">KEK</span></button></li>
+<li><button type="button" data-n="klappa" data-d="2264.75"><span class="text"><span class="emote" data-e="Klappa"></span></span><span class="name">Klappa</span></button></li>
+<li><button type="button" data-n="kyek" data-d="821.96"><span class="text"><span class="emote" data-e="KYEK"></span></span><span class="name">KYEK</span></button></li>
+<li><button type="button" data-n="kysnow" data-d="771.85"><span class="text"><span class="emote" data-e="KYSNOW"></span></span><span class="name">KYSNOW</span></button></li>
+<li><button type="button" data-n="leruse" data-d="1869.98"><span class="text"><span class="emote" data-e="LeRuse"></span></span><span class="name">LeRuse</span></button></li>
+<li><button type="button" data-n="lethimcook" data-d="771.71"><span class="text"><span class="emote" data-e="LETHIMCOOK"></span></span><span class="name">LETHIMCOOK</span></button></li>
+<li><button type="button" data-n="lies" data-d="2178.45"><span class="text"><span class="emote" data-e="LIES"></span></span><span class="name">LIES</span></button></li>
+<li><button type="button" data-n="lifeisgreat" data-d="129.08"><span class="text"><span class="emote" data-e="LifeIsGreat"></span></span><span class="name">LifeIsGreat</span></button></li>
+<li><button type="button" data-n="listening" data-d="908.17"><span class="text"><span class="emote" data-e="Listening"></span></span><span class="name">Listening</span></button></li>
+<li><button type="button" data-n="lockedin" data-d="778.3"><span class="text"><span class="emote" data-e="LOCKEDIN"></span></span><span class="name">LOCKEDIN</span></button></li>
+<li><button type="button" data-n="lonely" data-d="790.89"><span class="text"><span class="emote" data-e="Lonely"></span></span><span class="name">Lonely</span></button></li>
+<li><button type="button" data-n="looking" data-d="760.81"><span class="text"><span class="emote" data-e="Looking"></span></span><span class="name">Looking</span></button></li>
+<li><button type="button" data-n="lookup" data-d="670.63"><span class="text"><span class="emote" data-e="LookUp"></span></span><span class="name">LookUp</span></button></li>
+<li><button type="button" data-n="lul" data-d="2267.46"><span class="text"><span class="emote" data-e="LUL"></span></span><span class="name">LUL</span></button></li>
+<li><button type="button" data-n="lulw" data-d="1869.98"><span class="text"><span class="emote" data-e="LULW"></span></span><span class="name">LULW</span></button></li>
+<li><button type="button" data-n="lupus" data-d="790.85"><span class="text"><span class="emote" data-e="LUPUS"></span></span><span class="name">LUPUS</span></button></li>
+<li><button type="button" data-n="malarkey" data-d="1954.69"><span class="text"><span class="emote" data-e="MALARKEY"></span></span><span class="name">MALARKEY</span></button></li>
+<li><button type="button" data-n="mariopissing" data-d="760.24"><span class="text"><span class="emote" data-e="MarioPissing"></span></span><span class="name">MarioPissing</span></button></li>
+<li><button type="button" data-n="masterb8" data-d="2264.7"><span class="text"><span class="emote" data-e="MASTERB8"></span></span><span class="name">MASTERB8</span></button></li>
+<li><button type="button" data-n="memegasm" data-d="2267.46"><span class="text"><span class="emote" data-e="Memegasm"></span></span><span class="name">Memegasm</span></button></li>
+<li><button type="button" data-n="mhm" data-d="432.88"><span class="text"><span class="emote" data-e="mhm"></span></span><span class="name">mhm</span></button></li>
+<li><button type="button" data-n="microaggressions" data-d="515.45"><span class="text"><span class="emote" data-e="MICROAGGRESSIONS"></span></span><span class="name">MICROAGGRESSIONS</span></button></li>
+<li><button type="button" data-n="milkerino" data-d="2267.46"><span class="text"><span class="emote" data-e="MILKERINO"></span></span><span class="name">MILKERINO</span></button></li>
+<li><button type="button" data-n="miyanobird" data-d="1807.28"><span class="text"><span class="emote" data-e="MiyanoBird"></span></span><span class="name">MiyanoBird</span></button></li>
+<li><button type="button" data-n="miyanohype" data-d="1917.15"><span class="text"><span class="emote" data-e="MiyanoHype"></span></span><span class="name">MiyanoHype</span></button></li>
+<li><button type="button" data-n="mlady" data-d="2267.46"><span class="text"><span class="emote" data-e="MLADY"></span></span><span class="name">MLADY</span></button></li>
+<li><button type="button" data-n="mmmm" data-d="1954.69"><span class="text"><span class="emote" data-e="MMMM"></span></span><span class="name">MMMM</span></button></li>
+<li><button type="button" data-n="mods" data-d="487.68"><span class="text"><span class="emote" data-e="MODS"></span></span><span class="name">MODS</span></button></li>
+<li><button type="button" data-n="monkagun" data-d="1001.51"><span class="text"><span class="emote" data-e="monkaGun"></span></span><span class="name">monkaGun</span></button></li>
+<li><button type="button" data-n="monkas" data-d="2267.46"><span class="text"><span class="emote" data-e="monkaS"></span></span><span class="name">monkaS</span></button></li>
+<li><button type="button" data-n="monkasmega" data-d="1954.69"><span class="text"><span class="emote" data-e="monkaSMEGA"></span></span><span class="name">monkaSMEGA</span></button></li>
+<li><button type="button" data-n="monkavirus" data-d="2267.46"><span class="text"><span class="emote" data-e="monkaVIRUS"></span></span><span class="name">monkaVIRUS</span></button></li>
+<li><button type="button" data-n="monkeylistening" data-d="204.54"><span class="text"><span class="emote" data-e="MonkeyListening"></span></span><span class="name">MonkeyListening</span></button></li>
+<li><button type="button" data-n="motherfuckingame" data-d="2267.46"><span class="text"><span class="emote" data-e="MotherFuckinGame"></span></span><span class="name">MotherFuckinGame</span></button></li>
+<li><button type="button" data-n="nahh" data-d="1521.38"><span class="text"><span class="emote" data-e="NAHH"></span></span><span class="name">NAHH</span></button></li>
+<li><button type="button" data-n="nails" data-d="1349.91"><span class="text"><span class="emote" data-e="NAILS"></span></span><span class="name">NAILS</span></button></li>
+<li><button type="button" data-n="nappa" data-d="2230.09"><span class="text"><span class="emote" data-e="Nappa"></span></span><span class="name">Nappa</span></button></li>
+<li><button type="button" data-n="nathanlook" data-d="412.77"><span class="text"><span class="emote" data-e="nathanLook"></span></span><span class="name">nathanLook</span></button></li>
+<li><button type="button" data-n="nathanooo" data-d="2267.46"><span class="text"><span class="emote" data-e="nathanOOO"></span></span><span class="name">nathanOOO</span></button></li>
+<li><button type="button" data-n="nathanpepe" data-d="1306.71"><span class="text"><span class="emote" data-e="nathanPEPE"></span></span><span class="name">nathanPEPE</span></button></li>
+<li><button type="button" data-n="nathantiny1" data-d="2267.46"><span class="text"><span class="emote" data-e="nathanTiny1"></span></span><span class="name">nathanTiny1</span></button></li>
+<li><button type="button" data-n="nathantiny2" data-d="2267.46"><span class="text"><span class="emote" data-e="nathanTiny2"></span></span><span class="name">nathanTiny2</span></button></li>
+<li><button type="button" data-n="nathanw" data-d="1673.51"><span class="text"><span class="emote" data-e="nathanW"></span></span><span class="name">nathanW</span></button></li>
+<li><button type="button" data-n="nathanweeb" data-d="2266.98"><span class="text"><span class="emote" data-e="nathanWeeb"></span></span><span class="name">nathanWeeb</span></button></li>
+<li><button type="button" data-n="nathanyee" data-d="2264.75"><span class="text"><span class="emote" data-e="nathanYee"></span></span><span class="name">nathanYee</span></button></li>
+<li><button type="button" data-n="nicememe" data-d="1954.69"><span class="text"><span class="emote" data-e="NiceMeMe"></span></span><span class="name">NiceMeMe</span></button></li>
+<li><button type="button" data-n="nobully" data-d="2267.46"><span class="text"><span class="emote" data-e="NOBULLY"></span></span><span class="name">NOBULLY</span></button></li>
+<li><button type="button" data-n="nodders" data-d="1832.44"><span class="text"><span class="emote" data-e="NODDERS"></span></span><span class="name">NODDERS</span></button></li>
+<li><button type="button" data-n="noooo" data-d="1349.91"><span class="text"><span class="emote" data-e="NOOOO"></span></span><span class="name">NOOOO</span></button></li>
+<li><button type="button" data-n="nopers" data-d="1832.44"><span class="text"><span class="emote" data-e="NOPERS"></span></span><span class="name">NOPERS</span></button></li>
+<li><button type="button" data-n="normgasm" data-d="1021.02"><span class="text"><span class="emote" data-e="Normgasm"></span></span><span class="name">Normgasm</span></button></li>
+<li><button type="button" data-n="noshot" data-d="939.24"><span class="text"><span class="emote" data-e="NOSHOT"></span></span><span class="name">NOSHOT</span></button></li>
+<li><button type="button" data-n="notears" data-d="2267.46"><span class="text"><span class="emote" data-e="NoTears"></span></span><span class="name">NoTears</span></button></li>
+<li><button type="button" data-n="nothanks" data-d="791.51"><span class="text"><span class="emote" data-e="NoThanks"></span></span><span class="name">NoThanks</span></button></li>
+<li><button type="button" data-n="nothingburger" data-d="253.02"><span class="text"><span class="emote" data-e="NOTHINGBURGER"></span></span><span class="name">NOTHINGBURGER</span></button></li>
+<li><button type="button" data-n="notmytempo" data-d="2267.46"><span class="text"><span class="emote" data-e="NOTMYTEMPO"></span></span><span class="name">NOTMYTEMPO</span></button></li>
+<li><button type="button" data-n="nowwhat" data-d="498.06"><span class="text"><span class="emote" data-e="NOWWHAT"></span></span><span class="name">NOWWHAT</span></button></li>
+<li><button type="button" data-n="objection" data-d="1832.44"><span class="text"><span class="emote" data-e="OBJECTION"></span></span><span class="name">OBJECTION</span></button></li>
+<li><button type="button" data-n="ohbrother" data-d="912.94"><span class="text"><span class="emote" data-e="OhBrother"></span></span><span class="name">OhBrother</span></button></li>
+<li><button type="button" data-n="ohkrappa" data-d="2267.46"><span class="text"><span class="emote" data-e="OhKrappa"></span></span><span class="name">OhKrappa</span></button></li>
+<li><button type="button" data-n="ohno" data-d="822.02"><span class="text"><span class="emote" data-e="OhNo"></span></span><span class="name">OhNo</span></button></li>
+<li><button type="button" data-n="okaygebusiness" data-d="639.71"><span class="text"><span class="emote" data-e="OkaygeBusiness"></span></span><span class="name">OkaygeBusiness</span></button></li>
+<li><button type="button" data-n="omegalul" data-d="2267.46"><span class="text"><span class="emote" data-e="OMEGALUL"></span></span><span class="name">OMEGALUL</span></button></li>
+<li><button type="button" data-n="omgbruh" data-d="213.94"><span class="text"><span class="emote" data-e="omgBruh"></span></span><span class="name">omgBruh</span></button></li>
+<li><button type="button" data-n="oneguy" data-d="1452.59"><span class="text"><span class="emote" data-e="OneGuy"></span></span><span class="name">OneGuy</span></button></li>
+<li><button type="button" data-n="oooo" data-d="2267.46"><span class="text"><span class="emote" data-e="OOOO"></span></span><span class="name">OOOO</span></button></li>
+<li><button type="button" data-n="overrustle" data-d="2267.46"><span class="text"><span class="emote" data-e="OverRustle"></span></span><span class="name">OverRustle</span></button></li>
+<li><button type="button" data-n="painstiny" data-d="2267.46"><span class="text"><span class="emote" data-e="PAINSTINY"></span></span><span class="name">PAINSTINY</span></button></li>
+<li><button type="button" data-n="pardner" data-d="2267.46"><span class="text"><span class="emote" data-e="PARDNER"></span></span><span class="name">PARDNER</span></button></li>
+<li><button type="button" data-n="peekstiny" data-d="634.69"><span class="text"><span class="emote" data-e="PEEKSTINY"></span></span><span class="name">PEEKSTINY</span></button></li>
+<li><button type="button" data-n="peepohug" data-d="489.41"><span class="text"><span class="emote" data-e="peepoHug"></span></span><span class="name">peepoHug</span></button></li>
+<li><button type="button" data-n="peeporiot" data-d="2267.46"><span class="text"><span class="emote" data-e="peepoRiot"></span></span><span class="name">peepoRiot</span></button></li>
+<li><button type="button" data-n="peeposhy" data-d="913.89"><span class="text"><span class="emote" data-e="peepoShy"></span></span><span class="name">peepoShy</span></button></li>
+<li><button type="button" data-n="pepe" data-d="2229.92"><span class="text"><span class="emote" data-e="PEPE"></span></span><span class="name">PEPE</span></button></li>
+<li><button type="button" data-n="pepehands" data-d="2267.46"><span class="text"><span class="emote" data-e="PepeHands"></span></span><span class="name">PepeHands</span></button></li>
+<li><button type="button" data-n="pepejam" data-d="1642.48"><span class="text"><span class="emote" data-e="pepeJAM"></span></span><span class="name">pepeJAM</span></button></li>
+<li><button type="button" data-n="pepelaugh" data-d="2267.46"><span class="text"><span class="emote" data-e="PepeLaugh"></span></span><span class="name">PepeLaugh</span></button></li>
+<li><button type="button" data-n="pepemods" data-d="2267.46"><span class="text"><span class="emote" data-e="pepeMODS"></span></span><span class="name">pepeMODS</span></button></li>
+<li><button type="button" data-n="pepesmug" data-d="850.72"><span class="text"><span class="emote" data-e="pepeSmug"></span></span><span class="name">pepeSmug</span></button></li>
+<li><button type="button" data-n="pepesteer" data-d="1954.69"><span class="text"><span class="emote" data-e="PepeSteer"></span></span><span class="name">PepeSteer</span></button></li>
+<li><button type="button" data-n="pepew" data-d="1832.44"><span class="text"><span class="emote" data-e="pepeW"></span></span><span class="name">pepeW</span></button></li>
+<li><button type="button" data-n="pepocomfy" data-d="1954.69"><span class="text"><span class="emote" data-e="pepoComfy"></span></span><span class="name">pepoComfy</span></button></li>
+<li><button type="button" data-n="pepog" data-d="2267.46"><span class="text"><span class="emote" data-e="PepoG"></span></span><span class="name">PepoG</span></button></li>
+<li><button type="button" data-n="pepok" data-d="1954.69"><span class="text"><span class="emote" data-e="PepOk"></span></span><span class="name">PepOk</span></button></li>
+<li><button type="button" data-n="pepopunch" data-d="992.87"><span class="text"><span class="emote" data-e="PepoPunch"></span></span><span class="name">PepoPunch</span></button></li>
+<li><button type="button" data-n="pepothink" data-d="2203.67"><span class="text"><span class="emote" data-e="PepoThink"></span></span><span class="name">PepoThink</span></button></li>
+<li><button type="button" data-n="pepoturkey" data-d="2267.46"><span class="text"><span class="emote" data-e="PepoTurkey"></span></span><span class="name">PepoTurkey</span></button></li>
+<li><button type="button" data-n="pepoturtle" data-d="561.6"><span class="text"><span class="emote" data-e="PepoTurtle"></span></span><span class="name">PepoTurtle</span></button></li>
+<li><button type="button" data-n="pepowant" data-d="1869.98"><span class="text"><span class="emote" data-e="PepoWant"></span></span><span class="name">PepoWant</span></button></li>
+<li><button type="button" data-n="pog" data-d="2267.46"><span class="text"><span class="emote" data-e="Pog"></span></span><span class="name">Pog</span></button></li>
+<li><button type="button" data-n="poggers" data-d="2267.46"><span class="text"><span class="emote" data-e="POGGERS"></span></span><span class="name">POGGERS</span></button></li>
+<li><button type="button" data-n="pointless" data-d="812.01"><span class="text"><span class="emote" data-e="Pointless"></span></span><span class="name">Pointless</span></button></li>
+<li><button type="button" data-n="pootube" data-d="1426.4"><span class="text"><span class="emote" data-e="POOTUBE"></span></span><span class="name">POOTUBE</span></button></li>
+<li><button type="button" data-n="poppers" data-d="797.33"><span class="text"><span class="emote" data-e="POPPERS"></span></span><span class="name">POPPERS</span></button></li>
+<li><button type="button" data-n="poropls" data-d="359.05"><span class="text"><span class="emote" data-e="PoroPls"></span></span><span class="name">PoroPls</span></button></li>
+<li><button type="button" data-n="potato" data-d="2267.46"><span class="text"><span class="emote" data-e="POTATO"></span></span><span class="name">POTATO</span></button></li>
+<li><button type="button" data-n="ragebait" data-d="330.99"><span class="text"><span class="emote" data-e="RAGEBAIT"></span></span><span class="name">RAGEBAIT</span></button></li>
+<li><button type="button" data-n="rainbowpls" data-d="595.94"><span class="text"><span class="emote" data-e="RainbowPls"></span></span><span class="name">RainbowPls</span></button></li>
+<li><button type="button" data-n="rapthis" data-d="1954.69"><span class="text"><span class="emote" data-e="RapThis"></span></span><span class="name">RapThis</span></button></li>
+<li><button type="button" data-n="ratted" data-d="639.71"><span class="text"><span class="emote" data-e="RATTED"></span></span><span class="name">RATTED</span></button></li>
+<li><button type="button" data-n="ravedoge" data-d="1954.69"><span class="text"><span class="emote" data-e="RaveDoge"></span></span><span class="name">RaveDoge</span></button></li>
+<li><button type="button" data-n="ree" data-d="2267.46"><span class="text"><span class="emote" data-e="REE"></span></span><span class="name">REE</span></button></li>
+<li><button type="button" data-n="rightthere" data-d="294.1"><span class="text"><span class="emote" data-e="RightThere"></span></span><span class="name">RightThere</span></button></li>
+<li><button type="button" data-n="ripbozo" data-d="771.71"><span class="text"><span class="emote" data-e="RIPBOZO"></span></span><span class="name">RIPBOZO</span></button></li>
+<li><button type="button" data-n="salute" data-d="876.09"><span class="text"><span class="emote" data-e="SALUTE"></span></span><span class="name">SALUTE</span></button></li>
+<li><button type="button" data-n="scheming" data-d="572.02"><span class="text"><span class="emote" data-e="SCHEMING"></span></span><span class="name">SCHEMING</span></button></li>
+<li><button type="button" data-n="schizo" data-d="575.1"><span class="text"><span class="emote" data-e="SCHIZO"></span></span><span class="name">SCHIZO</span></button></li>
+<li><button type="button" data-n="shockstiny" data-d="953.81"><span class="text"><span class="emote" data-e="SHOCKSTINY"></span></span><span class="name">SHOCKSTINY</span></button></li>
+<li><button type="button" data-n="shrimpleas" data-d="821.92"><span class="text"><span class="emote" data-e="ShrimpleAs"></span></span><span class="name">ShrimpleAs</span></button></li>
+<li><button type="button" data-n="shroomstiny" data-d="2267.46"><span class="text"><span class="emote" data-e="SHROOMSTINY"></span></span><span class="name">SHROOMSTINY</span></button></li>
+<li><button type="button" data-n="shrugstiny" data-d="2267.46"><span class="text"><span class="emote" data-e="SHRUGSTINY"></span></span><span class="name">SHRUGSTINY</span></button></li>
+<li><button type="button" data-n="sicko" data-d="2267.46"><span class="text"><span class="emote" data-e="SICKO"></span></span><span class="name">SICKO</span></button></li>
+<li><button type="button" data-n="sideeye" data-d="410.88"><span class="text"><span class="emote" data-e="SideEye"></span></span><span class="name">SideEye</span></button></li>
+<li><button type="button" data-n="sippy" data-d="2267.46"><span class="text"><span class="emote" data-e="Sippy"></span></span><span class="name">Sippy</span></button></li>
+<li><button type="button" data-n="skip" data-d="502.47"><span class="text"><span class="emote" data-e="Skip"></span></span><span class="name">Skip</span></button></li>
+<li><button type="button" data-n="sleepstiny" data-d="2267.46"><span class="text"><span class="emote" data-e="SLEEPSTINY"></span></span><span class="name">SLEEPSTINY</span></button></li>
+<li><button type="button" data-n="slugstiny" data-d="2267.46"><span class="text"><span class="emote" data-e="SLUGSTINY"></span></span><span class="name">SLUGSTINY</span></button></li>
+<li><button type="button" data-n="slumlord" data-d="2204.63"><span class="text"><span class="emote" data-e="Slumlord"></span></span><span class="name">Slumlord</span></button></li>
+<li><button type="button" data-n="smadge" data-d="771.84"><span class="text"><span class="emote" data-e="Smadge"></span></span><span class="name">Smadge</span></button></li>
+<li><button type="button" data-n="smashit" data-d="1954.69"><span class="text"><span class="emote" data-e="SMASHit"></span></span><span class="name">SMASHit</span></button></li>
+<li><button type="button" data-n="smolguh" data-d="388.64"><span class="text"><span class="emote" data-e="smolguh"></span></span><span class="name">smolguh</span></button></li>
+<li><button type="button" data-n="snap" data-d="2267.46"><span class="text"><span class="emote" data-e="SNAP"></span></span><span class="name">SNAP</span></button></li>
+<li><button type="button" data-n="snarkman" data-d="163.99"><span class="text"><span class="emote" data-e="SNARKMAN"></span></span><span class="name">SNARKMAN</span></button></li>
+<li><button type="button" data-n="sniffa" data-d="502.47"><span class="text"><span class="emote" data-e="SNIFFA"></span></span><span class="name">SNIFFA</span></button></li>
+<li><button type="button" data-n="sodoge" data-d="1976.98"><span class="text"><span class="emote" data-e="SoDoge"></span></span><span class="name">SoDoge</span></button></li>
+<li><button type="button" data-n="sotriggered" data-d="2267.28"><span class="text"><span class="emote" data-e="SOTRIGGERED"></span></span><span class="name">SOTRIGGERED</span></button></li>
+<li><button type="button" data-n="soy" data-d="1832.42"><span class="text"><span class="emote" data-e="SOY"></span></span><span class="name">SOY</span></button></li>
+<li><button type="button" data-n="soypoint" data-d="1156.67"><span class="text"><span class="emote" data-e="SoyPoint"></span></span><span class="name">SoyPoint</span></button></li>
+<li><button type="button" data-n="speedlaugh" data-d="395.61"><span class="text"><span class="emote" data-e="SpeedLaugh"></span></span><span class="name">SpeedLaugh</span></button></li>
+<li><button type="button" data-n="spookerz" data-d="2267.46"><span class="text"><span class="emote" data-e="SpookerZ"></span></span><span class="name">SpookerZ</span></button></li>
+<li><button type="button" data-n="stare" data-d="1160.92"><span class="text"><span class="emote" data-e="Stare"></span></span><span class="name">Stare</span></button></li>
+<li><button type="button" data-n="surprise" data-d="2267.46"><span class="text"><span class="emote" data-e="SURPRISE"></span></span><span class="name">SURPRISE</span></button></li>
+<li><button type="button" data-n="susge" data-d="770.77"><span class="text"><span class="emote" data-e="Susge"></span></span><span class="name">Susge</span></button></li>
+<li><button type="button" data-n="sweatstiny" data-d="2267.46"><span class="text"><span class="emote" data-e="SWEATSTINY"></span></span><span class="name">SWEATSTINY</span></button></li>
+<li><button type="button" data-n="sweeping" data-d="757.65"><span class="text"><span class="emote" data-e="SWEEPING"></span></span><span class="name">SWEEPING</span></button></li>
+<li><button type="button" data-n="teatime" data-d="571.97"><span class="text"><span class="emote" data-e="TeaTime"></span></span><span class="name">TeaTime</span></button></li>
+<li><button type="button" data-n="teddyee" data-d="1328.89"><span class="text"><span class="emote" data-e="TeddYEE"></span></span><span class="name">TeddYEE</span></button></li>
+<li><button type="button" data-n="teddypepe" data-d="2267.46"><span class="text"><span class="emote" data-e="TeddyPepe"></span></span><span class="name">TeddyPepe</span></button></li>
+<li><button type="button" data-n="temmiedank" data-d="999.76"><span class="text"><span class="emote" data-e="temmieDank"></span></span><span class="name">temmieDank</span></button></li>
+<li><button type="button" data-n="tf" data-d="2263.55"><span class="text"><span class="emote" data-e="TF"></span></span><span class="name">TF</span></button></li>
+<li><button type="button" data-n="thatninja" data-d="876.09"><span class="text"><span class="emote" data-e="THATNINJA"></span></span><span class="name">THATNINJA</span></button></li>
+<li><button type="button" data-n="thisisfine" data-d="771.71"><span class="text"><span class="emote" data-e="ThisIsFine"></span></span><span class="name">ThisIsFine</span></button></li>
+<li><button type="button" data-n="tinying" data-d="1003.15"><span class="text"><span class="emote" data-e="TINYING"></span></span><span class="name">TINYING</span></button></li>
+<li><button type="button" data-n="tinysuffer" data-d="900.68"><span class="text"><span class="emote" data-e="tinySuffer"></span></span><span class="name">tinySuffer</span></button></li>
+<li><button type="button" data-n="tinywoah" data-d="1161.01"><span class="text"><span class="emote" data-e="tinyWoah"></span></span><span class="name">tinyWoah</span></button></li>
+<li><button type="button" data-n="tonyw" data-d="1954.69"><span class="text"><span class="emote" data-e="tonyW"></span></span><span class="name">tonyW</span></button></li>
+<li><button type="button" data-n="triad" data-d="1430.7"><span class="text"><span class="emote" data-e="TRIAD"></span></span><span class="name">TRIAD</span></button></li>
+<li><button type="button" data-n="truelove" data-d="2267.46"><span class="text"><span class="emote" data-e="TRUELOVE"></span></span><span class="name">TRUELOVE</span></button></li>
+<li><button type="button" data-n="trumped" data-d="2267.46"><span class="text"><span class="emote" data-e="TRUMPED"></span></span><span class="name">TRUMPED</span></button></li>
+<li><button type="button" data-n="truthed" data-d="66.79"><span class="text"><span class="emote" data-e="TRUTHED"></span></span><span class="name">TRUTHED</span></button></li>
+<li><button type="button" data-n="uwotm8" data-d="2267.46"><span class="text"><span class="emote" data-e="UWOTM8"></span></span><span class="name">UWOTM8</span></button></li>
+<li><button type="button" data-n="verypog" data-d="953.78"><span class="text"><span class="emote" data-e="VeryPog"></span></span><span class="name">VeryPog</span></button></li>
+<li><button type="button" data-n="waow" data-d="323.13"><span class="text"><span class="emote" data-e="WAOW"></span></span><span class="name">WAOW</span></button></li>
+<li><button type="button" data-n="warmwaterport" data-d="865.9"><span class="text"><span class="emote" data-e="WarmWaterPort"></span></span><span class="name">WarmWaterPort</span></button></li>
+<li><button type="button" data-n="wcat" data-d="304.99"><span class="text"><span class="emote" data-e="wcat"></span></span><span class="name">wcat</span></button></li>
+<li><button type="button" data-n="weewoo" data-d="1232.4"><span class="text"><span class="emote" data-e="WEEWOO"></span></span><span class="name">WEEWOO</span></button></li>
+<li><button type="button" data-n="weow" data-d="1577.36"><span class="text"><span class="emote" data-e="WEOW"></span></span><span class="name">WEOW</span></button></li>
+<li><button type="button" data-n="whaaaat" data-d="1002.4"><span class="text"><span class="emote" data-e="WHAAAAT"></span></span><span class="name">WHAAAAT</span></button></li>
+<li><button type="button" data-n="whispering" data-d="850.36"><span class="text"><span class="emote" data-e="WHISPERING"></span></span><span class="name">WHISPERING</span></button></li>
+<li><button type="button" data-n="whoahdude" data-d="2267.46"><span class="text"><span class="emote" data-e="WhoahDude"></span></span><span class="name">WhoahDude</span></button></li>
+<li><button type="button" data-n="wicked" data-d="1334.9"><span class="text"><span class="emote" data-e="WICKED"></span></span><span class="name">WICKED</span></button></li>
+<li><button type="button" data-n="widepeepohappy" data-d="2260.73"><span class="text"><span class="emote" data-e="widepeepoHappy"></span></span><span class="name">widepeepoHappy</span></button></li>
+<li><button type="button" data-n="woof" data-d="2267.46"><span class="text"><span class="emote" data-e="WOOF"></span></span><span class="name">WOOF</span></button></li>
+<li><button type="button" data-n="wooyeah" data-d="1954.69"><span class="text"><span class="emote" data-e="WooYeah"></span></span><span class="name">WooYeah</span></button></li>
+<li><button type="button" data-n="worth" data-d="2267.46"><span class="text"><span class="emote" data-e="WORTH"></span></span><span class="name">WORTH</span></button></li>
+<li><button type="button" data-n="wowee" data-d="2267.46"><span class="text"><span class="emote" data-e="Wowee"></span></span><span class="name">Wowee</span></button></li>
+<li><button type="button" data-n="wwwwaiting" data-d="862.98"><span class="text"><span class="emote" data-e="WWWWaiting"></span></span><span class="name">WWWWaiting</span></button></li>
+<li><button type="button" data-n="yam" data-d="2267.46"><span class="text"><span class="emote" data-e="YAM"></span></span><span class="name">YAM</span></button></li>
+<li><button type="button" data-n="yap" data-d="1124.92"><span class="text"><span class="emote" data-e="YAP"></span></span><span class="name">YAP</span></button></li>
+<li><button type="button" data-n="yee" data-d="1954.69"><span class="text"><span class="emote" data-e="YEE"></span></span><span class="name">YEE</span></button></li>
+<li><button type="button" data-n="yeehaw" data-d="2267.46"><span class="text"><span class="emote" data-e="YEEHAW"></span></span><span class="name">YEEHAW</span></button></li>
+<li><button type="button" data-n="yeelaugh" data-d="2267.46"><span class="text"><span class="emote" data-e="YeeLaugh"></span></span><span class="name">YeeLaugh</span></button></li>
+<li><button type="button" data-n="yeemods" data-d="2267.46"><span class="text"><span class="emote" data-e="YeeMODS"></span></span><span class="name">YeeMODS</span></button></li>
+<li><button type="button" data-n="yeesmug" data-d="849.19"><span class="text"><span class="emote" data-e="YeeSmug"></span></span><span class="name">YeeSmug</span></button></li>
+<li><button type="button" data-n="yeshoney" data-d="913.81"><span class="text"><span class="emote" data-e="YesHoney"></span></span><span class="name">YesHoney</span></button></li>
+<li><button type="button" data-n="yikestiny" data-d="913.89"><span class="text"><span class="emote" data-e="YIKESTINY"></span></span><span class="name">YIKESTINY</span></button></li>
+<li><button type="button" data-n="yoda1" data-d="2006.34"><span class="text"><span class="emote" data-e="Yoda1"></span></span><span class="name">Yoda1</span></button></li>
+<li><button type="button" data-n="youwouldntgetit" data-d="771.71"><span class="text"><span class="emote" data-e="YouWouldntGetIt"></span></span><span class="name">YouWouldntGetIt</span></button></li>
+<li><button type="button" data-n="zoomer" data-d="2267.46"><span class="text"><span class="emote" data-e="ZOOMER"></span></span><span class="name">ZOOMER</span></button></li>
+<li><button type="button" data-n="zoomersippy" data-d="564.38"><span class="text"><span class="emote" data-e="ZoomerSippy"></span></span><span class="name">ZoomerSippy</span></button></li>
   </ul>
   <ul id="all" hidden></ul>
   <p class="none" id="none" hidden>Nothing matches.</p>
@@ -491,7 +474,7 @@
 (() => {
   const $ = (id) => document.getElementById(id);
   const q = $('q'), big = $('big'), gone = $('gone'), count = $('count'), none = $('none'), list = $('list');
-  const dlg = $('dlg'), dbody = $('dbody'), view = $('view'), theme = $('theme'), allList = $('all');
+  const dlg = $('dlg'), dbody = $('dbody'), view = $('view'), days = $('days'), theme = $('theme'), allList = $('all');
   let allItems = null;
   let items = [...list.querySelectorAll('li')];
   const THEMES = ['', 'Normal', 'Christmas', 'Halloween', 'Pride', 'April Fools'];
@@ -521,11 +504,12 @@
   items.forEach((li) => seen.observe(li));
 
   let data = null;
-  const loadData = () => data || (data = fetch('versions.json').then((r) => { if (!r.ok) throw new Error(r.status); return r.json(); }));
+  const loadData = () => data || (data = fetch('versions.json?v=af646ffa').then((r) => { if (!r.ok) throw new Error(r.status); return r.json(); }));
 
   const el = (tag, cls, text) => { const x = document.createElement(tag); if (cls) x.className = cls; if (text != null) x.textContent = text; return x; };
   const month = (d) => d ? `${MONTHS[+d.slice(5, 7) - 1]} ${d.slice(0, 4)}` : 'now';
   const day = (d) => `${+d.slice(8, 10)} ${MONTHS[+d.slice(5, 7) - 1]} ${d.slice(0, 4)}`;
+  const long = (d) => d < 1 ? (d * 24 < 1.5 ? 'about an hour' : `about ${Math.round(d * 24)} hours`) : d < 1.5 ? 'about a day' : `${Math.round(d).toLocaleString('en')} days`;
   const span = ([a, b]) => { const x = month(a), y = month(b); return x === y ? x : `${x} – ${y}`; };
 
   // One picture from the history. Strips show a frame and step through the rest.
@@ -548,7 +532,14 @@
   }
   let data_base = '';
 
+  // How long an emote was in the list. At the default setting the current ones all show, even on their first day.
+  const DAYS = +days.defaultValue;
+  const minDays = () => Math.max(0, parseFloat(days.value) || 0);
+  const goneDays = $('ngone').dataset.days.split(' ').map(Number);
+
   function filter() {
+    const min = minDays();
+    $('ngone').textContent = goneDays.filter((d) => d > min || !min).length;
     const t = q.value.trim().toLowerCase();
     const every = view.value === 'all' && allItems;
     const th = every ? theme.value : '0';
@@ -556,7 +547,9 @@
     let shown = 0, all = 0;
     for (const li of these) {
       const b = li.firstElementChild;
-      const ok = (!li.classList.contains('gone') || gone.checked) && (th === '0' || b.dataset.t === th);
+      const isGone = li.classList.contains('gone');
+      const long = !min || +b.dataset.d > min || (!isGone && min <= DAYS);
+      const ok = long && (!isGone || gone.checked) && (th === '0' || b.dataset.t === th);
       const hit = ok && (!t || b.dataset.n.includes(t));
       li.hidden = !hit;
       if (ok) all++;
@@ -581,7 +574,7 @@
       const vs = d.emotes[n];
       const last = [...vs].reverse().find((v) => v.t === 1) || vs[vs.length - 1];
       const li = el('li', 'gone');
-      const b = el('button'); b.type = 'button'; b.dataset.n = n.toLowerCase(); b.dataset.gone = n;
+      const b = el('button'); b.type = 'button'; b.dataset.n = n.toLowerCase(); b.dataset.gone = n; b.dataset.d = d.days[n];
       const t = el('span', 'text'); t.append(pic(last, true));
       const end = vs.map((v) => v.spans[v.spans.length - 1][1]).filter(Boolean).sort().pop();
       b.append(t, el('span', 'name', n), el('span', 'tag', end ? `removed ${month(end)}` : 'removed'));
@@ -603,7 +596,7 @@
     for (const n of names) {
       for (const v of d.emotes[n]) {
         const li = el('li', gone.has(n) ? 'gone' : '');
-        const b = el('button'); b.type = 'button'; b.dataset.n = n.toLowerCase(); b.dataset.t = v.t;
+        const b = el('button'); b.type = 'button'; b.dataset.n = n.toLowerCase(); b.dataset.t = v.t; b.dataset.d = d.days[n];
         if (gone.has(n)) b.dataset.gone = n; else b.dataset.live = n;
         const t = el('span', 'text'); t.append(pic(v, true));
         b.append(t, el('span', 'name', n), el('span', `tag t${v.t}`, `${THEMES[v.t]} · ${month(v.spans[0][0])}`));
@@ -632,6 +625,11 @@
 
   q.value = new URLSearchParams(location.search).get('q') || '';
   q.addEventListener('input', filter);
+  try { const s = localStorage.getItem('sw-emotes-days'); if (s !== null) days.value = s; } catch (e) {}
+  days.addEventListener('input', () => {
+    try { if (minDays() === DAYS) localStorage.removeItem('sw-emotes-days'); else localStorage.setItem('sw-emotes-days', minDays()); } catch (e) {}
+    filter();
+  });
   try { gone.checked = localStorage.getItem('sw-emotes-removed') === 'on'; } catch (e) {}
   gone.addEventListener('change', async () => {
     try { localStorage.setItem('sw-emotes-removed', gone.checked ? 'on' : 'off'); } catch (e) {}
@@ -677,7 +675,7 @@
       parts.push(p);
     }
     if (!vs.length) parts.push(el('p', null, 'No older pictures in our history yet (it’s newer than the last copy we have).'));
-    else parts.push(el('p', null, `${vs.length} picture${vs.length > 1 ? 's' : ''} since 2020, oldest first:`));
+    else parts.push(el('p', null, `${vs.length} picture${vs.length > 1 ? 's' : ''} since 2020, oldest first. In the list for ${long(d.days[n])}${isGone ? '' : ' so far'}:`));
     const ul = el('ul', 'vers');
     for (const v of vs) {
       const li = el('li');
